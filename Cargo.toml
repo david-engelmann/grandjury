@@ -1,6 +1,6 @@
 [package]
 name = "grandjury"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "Grandjury is a Rust library and command line tool that aggregates recorded answers to a question and prints readings over them."
 license = "MIT"

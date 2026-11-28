@@ -6,7 +6,7 @@ abstract: "Grandjury is a Rust library and command line tool that aggregates rec
 authors:
   - family-names: "Engelmann"
     given-names: "David"
-version: "0.1.0"
+version: "0.2.0"
 license: "MIT"
 repository-code: "https://github.com/david-engelmann/grandjury"
 url: "https://github.com/david-engelmann/grandjury"

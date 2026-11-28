@@ -269,7 +269,7 @@ finish, actual usage 18400 against a last projection of 779294.117647, inside th
 `grandjury` ships a root composite `action.yml` so any workflow can install `grandjury` onto `PATH` and run a check or reading in two lines of YAML.
 
 ```yaml
-- uses: david-engelmann/grandjury@v0.1.0
+- uses: david-engelmann/grandjury@v0.2.0
   with:
     command: tally
     target-path: examples/recorded_poll.json
