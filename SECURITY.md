@@ -6,7 +6,7 @@
 
 ## Supported Versions
 
-Security fixes land on the latest `0.1.x` release series and on `main`.
+Security fixes land on the latest `0.2.x` release series and on `main`.
 
 ## Reporting a Vulnerability
 

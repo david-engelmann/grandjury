@@ -23,5 +23,5 @@ The v0.1.0 tag published on 2026-11-07 is a seed tag without release binaries, a
 - Poll loader validating version 1 multi model juror responses, offered answer sets, confidence abstentions, spoiled ballots, and duplicate juror guards.
 - Exact rational vote tallies, ASCII bar chart and wall of reasons stadium views, flat per response decimal price accounting, and within model agreement readings.
 - Juror seat envelope parsers handling structured JSON decision payloads and chat completion responses with automatic sub 0.5 confidence abstention.
-- Eighteen multi poll and multi wave directory readings covering wave comparisons, census, respondent ledgers, dissent, swing, minority, bench, pool, aggregate, canvass, roll, muster, margin, accord, standing, answers, pairs, and shares.
+- Six multi poll and multi wave directory readings covering wave comparisons, census, respondent ledgers, dissent, swing, and minority.
 - Offline pilot, full, and second wave makers reproducing committed poll artifacts byte for byte from recorded envelopes.
