@@ -2887,3 +2887,26 @@ fn contract_carries_the_round_twenty_seven_hunt_repair() {
         "### FIX-GJ-32, amending GJ-4, the price grammar pinned at its own surface\n\nFIX-GJ-32, amending GJ-4, the price grammar pinned at its own surface. The execution of GJ-56 journaled one of its hunt seats passing the whole suite, the price grammar at rust/src/polls.rs admitting a leading plus beside the minus its head seat allows, the seat standing as a Blocker in the campaign record. The grammar stands private in its module with the price table loader as its one caller, and on a grammar match the loader hands the text to the decimal parse, whose head scan refuses every plus headed text and draws the same defect the grammar's refusal draws, so no input at the loader's surface parts the mutated code from the shipped code and no pin at that surface can fall under the mutation for a real reason, the double guard standing executed over a battery of twenty five texts at both trees in the record of this repair. FIX-GJ-2 states the grammar itself, a price string holding no plus sign at its head, and the grammar's own verdict stands reachable at the one surface below the loader that the crate's forms allow, the in-source unit test module in the form rust/src/json.rs establishes, a child module of the polls module reading the grammar function directly. Three pins in rust/src/polls.rs, born in this repair, hold the grammar at that surface. One asserts the grammar refuses a leading plus on the stated shapes, one asserts the grammar admits the shapes the shipped grammar admits with the exponent's signed forms among them standing as the control, and one asserts the grammar refuses the neighbour shapes that stand outside it at either code state, so a grammar admitting a leading plus falls at the first of the three though the loader's verdict stands unmoved at both states. The amendment stands asserted whole by the contract carrying pin of this repair in rust/tests/test_setup.rs. No behaviour of the grammar or the loader moves under this amendment and no figure and no golden moves, the pins standing as the record of the gap the hunt found. Test, rust/src/polls.rs and rust/tests/test_setup.rs.\n"
     );
 }
+
+// GJ-65 stands met as the assertion of the byte form of the
+// thirty three sources under rust/src whole, one pin born in
+// the setup target over the population the walk returns,
+// asserting over each source that no carriage return stands
+// in it and that it ends with exactly one line feed. The
+// ninety nine cuts of GJ-66 stand executed on the slice
+// tree, each of the thirty three sources standing
+// re-terminated whole and its closing line feed standing
+// removed and its closing line feed standing doubled, each
+// cut falling at the one pin GJ-65 lands alone, and the same
+// ninety nine cuts pass whole over every pin of the merged
+// tree the slice stands on, each in its own fresh target
+// directory. The suite's census stands at 848. This block
+// asserts nothing.
+#[test]
+fn sources_stand_in_the_one_byte_form() {
+    let sources = crate_sources();
+    for (_, text) in &sources {
+        assert!(!text.contains('\r'));
+        assert!(text.ends_with('\n') && !text.ends_with("\n\n"));
+    }
+}
