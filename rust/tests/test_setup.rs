@@ -30,7 +30,7 @@ fn agents_carries_the_canonical_marker() {
 #[test]
 fn readme_states_the_closed_round_count() {
     let text = root_text("README.md");
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 // The whole obligation assertion cure of Round 27 stands
@@ -184,14 +184,16 @@ fn readme_reports_the_round_three_status() {
     // review still, and restored in part at the Round 31
     // closure, the slice of Round 31 passing to has landed
     // while the slice of the one later round stands in
-    // review still. This pin counts the slices standing in
-    // review across the whole README. One slice stands in
-    // review, the slice of Round 32 standing at built and in
-    // review, every other slice line standing at has landed,
-    // so the count stands at one, one closure standing open
-    // under GJ-66. The round pins below hold the standing
-    // lines and the slice lines themselves.
-    assert_eq!(text.matches("built and in review").count(), 1);
+    // review still, and restored in part at the Round 32
+    // closure, the slice of Round 32 passing to has landed,
+    // no slice standing in review still. This pin counts the
+    // slices standing in review across the whole README. No
+    // slice stands in review, every slice line standing at
+    // has landed, so the count stands at zero, no closure
+    // standing open under any rule. The round pins below
+    // hold the standing lines and the slice lines
+    // themselves.
+    assert_eq!(text.matches("built and in review").count(), 0);
 }
 
 #[test]
@@ -315,7 +317,7 @@ fn readme_reports_the_round_six_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 7 has landed. It carries the juror ledger reading over the three recorded poll sets, the pilot and the full poll and the second wave read together respondent by respondent under their set labels, with its command and its golden.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 #[test]
@@ -374,7 +376,7 @@ fn readme_reports_the_round_seven_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 8 has landed. It carries the dissent reading over the three recorded poll sets, the pilot and the full poll and the second wave read together asking by asking under their set labels, stating each jury plurality, the margin it stood by, and the respondents who stood against it, with its command and its golden.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 #[test]
@@ -420,7 +422,7 @@ fn readme_reports_the_round_eight_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 9 has landed. It carries the swing reading over the three recorded poll sets, the pilot and the full poll and the second wave read together question by question under their set labels, stating the plurality of each asking pooled over the whole poll, the margin it stood by, and the course of each question across its askings, with its command and its golden.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 #[test]
@@ -463,7 +465,7 @@ fn readme_reports_the_round_nine_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 10 has landed. It carries the minority reading over the three recorded poll sets, the pilot and the full poll and the second wave read together question by question under their set labels, stating the plurality of each asking pooled over the whole poll, the margin it stood by, and the respondents whose valid answer was not the pooled plurality answer, with its command and its golden.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 #[test]
@@ -546,7 +548,7 @@ fn readme_reports_the_round_ten_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 11 has landed. It carries the README rebuilt to the fleet storefront standard with the one line description standing in the lede and in the manifest and the tally reading over the recorded poll standing on the first screen, and the library fencing closure of FIX-GJ-14 over the agreement, census, dissent, ledger, minority, and swing readings, with its guard and its pins.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 #[test]
@@ -616,7 +618,7 @@ fn readme_reports_the_round_eleven_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 12 has landed. It carries the bench reading over the three recorded poll sets, the pilot and the full poll and the second wave read together model by model under their set labels, stating each model's answer at each asking pooled over the juror names it answered under, the count of its valid answers, and how many of them stood with the pooled plurality of the asking, with its command and its golden, and the residual library fencing closure of FIX-GJ-15 over the tally, the stadium view, the cost reading, and the wave comparison reading, with its widened guard and its pins.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 #[test]
@@ -694,7 +696,7 @@ fn readme_reports_the_round_twelve_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 13 has landed. It carries the pool reading over the three recorded poll sets, the pilot and the full poll and the second wave read together question by question under their set labels, stating for every asking the counts of its whole poll pooled as one pool, the count standing behind every offered answer with its share of the valid answers, and the pooled plurality of the asking, with its command and its golden, and the formats appendix of FIX-GJ-17 stating the six formats of the repo at version 1 with its compatibility rule, and the reason closure of FIX-GJ-18 over the poll text guard, with its widened guard and its pins, and the resampled fixture of FIX-GJ-19, twelve polls drawn from the recorded pilot envelopes at fifty seats per model with the example poll standing as its first poll.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 #[test]
@@ -793,7 +795,7 @@ fn readme_reports_the_round_thirteen_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 14 has landed. It carries the aggregate reading over the three recorded poll sets, the pilot and the full poll and the second wave read together question by question, stating for every question the counts of all its askings summed as one pool, the count standing behind every offered answer of the question with its share of the pooled valid answers, and the pooled plurality of the question, with its command and its golden, and the glob import gate of FIX-GJ-20 over the binary surface tests, with its attribute line and its pin.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 #[test]
@@ -858,7 +860,7 @@ fn readme_reports_the_round_fourteen_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 15 has landed. It carries the canvass reading over the three recorded poll sets, the pilot and the full poll and the second wave read together question by question, stating for every question, per jury, the counts of the jury summed over the askings of the question, the count standing behind every offered answer of the question with its share of the summed valid answers of the jury, and the plurality of the jury at the question, with its command and its golden.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 #[test]
@@ -901,7 +903,7 @@ fn readme_reports_the_round_fifteen_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 16 has landed. It carries the roll reading over the three recorded poll sets, the pilot and the full poll and the second wave read together jury by jury, stating for every jury the block of the jury at every question it stands at, the question line and the jury line and the answer rows and the plurality line of the canvass block whole, and the standing of the jury over the record in the standing line that closes its section, with its command and its golden.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 #[test]
@@ -944,7 +946,7 @@ fn readme_reports_the_round_sixteen_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 17 has landed. It carries the muster reading over the three recorded poll sets, the pilot and the full poll and the second wave read together question by question, stating for every question, under each offered answer of the question, the row of that answer in the block of every jury of the question, the count of the valid responses of the question that chose the answer, the count of the juries whose summed count of the answer stands at one or more, and the count of the juries whose block plurality the answer is, with its command and its golden, and the fold of the pooled counting helpers of the canvass and the roll into the agreement module, with its three text pins, and the naming of the models of GJ-32 under FIX-GJ-21, with its pin.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 #[test]
@@ -1004,7 +1006,7 @@ fn readme_reports_the_round_seventeen_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 18 has landed. It carries the margin reading over the three recorded poll sets, the pilot and the full poll and the second wave read together question by question, stating for every question the margin by which the pooled plurality of the question stands and the margin by which the summed plurality of each jury at the question stands, with its command and its golden.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 #[test]
@@ -1047,7 +1049,7 @@ fn readme_reports_the_round_eighteen_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 19 has landed. It carries the accord reading over the three recorded poll sets, the pilot and the full poll and the second wave read together question by question, stating for every question the standing of each set that asked it, the counts and the pooled plurality and the margin of that set at the question, and whether the sets that hold a plurality at the question name one answer, with its command and its golden.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 #[test]
@@ -1106,7 +1108,7 @@ fn readme_reports_the_round_nineteen_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 20 has landed. It carries the standing reading over the three recorded poll sets, the pilot and the full poll and the second wave read together set by set, stating for every set the standing of the set over the whole record, the questions it asked and at how many of them it held a plurality and at how many its top counts tied and at how many it held no valid response and at how many its plurality was the accord of the question and at how many it was the pooled plurality of the question, with its command and its golden.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 #[test]
@@ -1149,7 +1151,7 @@ fn readme_reports_the_round_twenty_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 21 has landed. It carries the answers reading over the three recorded poll sets, the pilot and the full poll and the second wave read together answer by answer, stating for every answer each question at which it was offered, the count of parts holding it at that question and of those the counts standing in accord and with the pool, and the standing of the answer over the record, with its command and its golden.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 #[test]
@@ -1192,7 +1194,7 @@ fn readme_reports_the_round_twenty_one_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 22 has landed. It carries the pairing reading over the three recorded poll sets, the pilot and the full poll and the second wave read together set pair by set pair, stating for every pair of sets each question the pair shares, the part of each set at the question in the form of the accord and the pairing of the pair at the question, and the standing of the pair over the record, with its command and its golden.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 #[test]
@@ -1251,7 +1253,7 @@ fn readme_reports_the_round_twenty_two_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 23 has landed. It carries the execution record of the two rounds before the pairing round, the mutation sets of Rounds 19 and 20 executed on the trees that carry their pins, the base runs of both rounds, and the cargo leg of NG, and it restates the doc comment of the answers module to the set rules of GJ-2, adding no reading and no command.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 // The whole obligation assertion cure of Round 27
@@ -1317,7 +1319,7 @@ fn readme_reports_the_round_twenty_three_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 24 has landed. It carries the shares reading over the three recorded poll sets, the pilot and the full poll and the second wave read together set by set, stating for every set each question it asks and the share of the question's valid responses the set holds at it, with its command and its golden.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 #[test]
@@ -1394,7 +1396,7 @@ fn readme_reports_the_round_twenty_four_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 25 has landed. It carries the decode refusal at the loader seats, the two failures of the loaders' text reading parted so that a file whose bytes are not valid UTF-8 draws its own defect at the poll loader and at the price table loader, under the repair amendment FIX-GJ-24, and the execution of the empty section drop against the shares reading, adding no reading and no command.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 // The whole obligation assertion cure of Round 26 stands
@@ -1508,7 +1510,7 @@ fn readme_reports_the_round_twenty_five_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 26 has landed. It carries the polls module consolidation, the folded reading standing as the checked reading's Ok arm and the defect mapping standing in one helper the two file loaders share, and the directory misreport execution, and the repair amendment FIX-GJ-29 restating the second sentence of GJ-49 without its redundant word, and the anchoring cure at the contract carrying pins, adding no reading and no command.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 #[test]
 fn contract_carries_the_round_twenty_five_obligations() {
@@ -1569,7 +1571,7 @@ fn readme_reports_the_round_twenty_six_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 27 has landed. It carries the whole obligation assertion cure at the contract carrying pins, the pins of Rounds 24 and 25 restated to assert each obligation whole inside its own section and this round's own pin standing in the whole text form from its birth, and the body cut execution against those pins at the eight seats the cure reaches, adding no reading and no command.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 #[test]
@@ -1614,7 +1616,7 @@ fn readme_reports_the_round_twenty_seven_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 28 has landed. It carries the completion of the whole obligation assertion cure at the contract carrying pins, every pin that stood in the presence form standing restated to assert its texts whole inside their sections, the six repair amendments that stood under no contract carrying pin joining the pins of their own rounds and FIX-GJ-21 joining the Round 16 pin beside its sentence pin, one new pin carrying the texts of Rounds 1 to 3 in the same form from its birth, and the body cut execution against those pins at the ninety seven seats the cure reaches, adding no reading and no command.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 #[test]
@@ -2529,7 +2531,7 @@ fn readme_reports_the_round_twenty_eight_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 29 has landed. It carries the assertion of the contract's head matter whole, one pin born in the whole form over the contract's opening lines, the title and the founding paragraph and the blank lines and the first heading, and the head cut execution computed beside it at its three seats, adding no reading and no command.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 #[test]
@@ -2621,7 +2623,7 @@ fn readme_reports_the_round_twenty_nine_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 30 has landed. It carries the assertion of the byte form of the contract and the README whole, two pins born in the setup target over the two standing texts, the one asserting that no carriage return stands in the contract and that it ends with exactly one line feed and the other asserting the same over the README, and the byte cut execution computed beside it at its five seats, adding no reading and no command.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 #[test]
@@ -2717,7 +2719,7 @@ fn readme_reports_the_round_thirty_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 31 has landed. It carries the assertion of the byte form of AGENTS.md and the workflow file and the manifest whole, three pins born in the setup target over the three furniture texts, each asserting that no carriage return stands in its text and that it ends with exactly one line feed, and the furniture byte cut execution computed beside it at its nine seats, adding no reading and no command.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 #[test]
@@ -2808,7 +2810,7 @@ fn readme_reports_the_round_thirty_one_status() {
     assert!(lines.contains(&standing));
     let slice_line = "- Slice 32 has landed. It carries the assertion of the head form of AGENTS.md and the workflow file and the manifest whole, three pins born in the setup target over the three furniture texts, each asserting that no byte order mark stands at the head of its text, and the furniture head cut execution computed beside it at its three seats, adding no reading and no command.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 #[test]
@@ -2917,11 +2919,11 @@ fn sources_stand_in_the_one_byte_form() {
 fn readme_reports_the_round_thirty_two_status() {
     let text = root_text("README.md");
     let lines = lines_of(&text);
-    let standing = "- Contract, GJ-65 met and GJ-66 not yet met. They stand in full form in CONTRACT.md, GJ-65 standing as the assertion of the byte form of the thirty three sources under rust/src whole and GJ-66 as the source byte cut execution beside it, and Round 32 stands in review on slice 33, with the byte form standing asserted as charged, one pin born in the setup target over the population the walk returns, asserting over each source that no carriage return stands in it and that it ends with exactly one line feed, the one form of those texts every pin as landed reads past, every pin that reads any source as data asserting within its lines or over containments of the whole text, and the source byte cut execution of GJ-66 standing executed whole as first executions in the order its obligation charges, each of the ninety nine cuts falling at the one pin GJ-65 lands alone on the slice tree and passing whole over every pin of the merged tree the slice stands on, each in its own fresh target directory, and no closure standing open under any other rule, the count standing at one with every earlier slice line standing at has landed, and FIX-GJ-30 standing free and unspent.";
+    let standing = "- GJ-65 and GJ-66 stand met. GJ-65 stands as the assertion of the byte form of the thirty three sources under rust/src whole, one pin born in the setup target over the population the walk returns, asserting over each source that no carriage return stands in it and that it ends with exactly one line feed. The ninety nine cuts of GJ-66 stand executed whole as first executions at the build of the slice, each of the thirty three sources standing re-terminated whole and its closing line feed standing removed and its closing line feed standing doubled, each cut falling at the one pin GJ-65 lands alone on the slice tree and passing whole over every pin of the merged tree the slice stands on, each in its own fresh target directory, the warm up standing at two hundred seven of two hundred seven legs with every row on its computed set and the stopping rule of GJ-66 standing satisfied in its own words. One leg of the base direction, the pyunicode source with its closing line feed removed, first ran at 844 passed and 1 failed against its computed 845 passed and 0 failed, its one fall standing at the stadium wall pin of the binary surface target as an assertion failure alone with no fault signature beside it, and the owner ruled the fall a run fault beside the set conditional on re-execution, the cut moving only the final byte of its source and the desk proof of the design standing that re-termination moves no literal and no token over all thirty three sources, and the leg stands re-executed whole in its own fresh target directory at 845 passed and 0 failed, the first run standing banked as the fault run beside the set and the red team of the slice re-executing the leg whole at the same figure. The slice stands approved by the three reviews, the spec axis approving the slice and the design record at no finding of any grade and the build record at one minor, the standards axis approving the slice at one observation and the design record at one observation and the build record at one minor, and the red team approving the slice at one minor and the design record at one minor and the build record at no finding, the red team's slice minor standing shared with the one CodeRabbit finding on the slice, the standing line's closing clause reading the count standing at zero against the count pin's restated one, and that minor stands cured in the slice before its landing, the clause standing restated to one at the standing line and at the pin literal together with the two texts staying equal whole, and the cure stands re-verified cured entire at no finding of any grade. cand32-status stands executed at this closure as a first execution at exactly its computed set, the setup target standing at 92 passed and 3 failed over the merged Round 31 closure tree carrying the setup text of the slice head, its falls standing at the Round 32 readme pin and the Round 32 contract pin and the Round 3 readme pin at its count assertion alone, each fall standing as an assertion failure alone. The suite's census stands at 848, and FIX-GJ-30 stands free and unspent.";
     assert!(lines.contains(&standing));
-    let slice_line = "- Slice 33 stands built and in review. It carries the assertion of the byte form of the thirty three sources under rust/src whole, one pin born in the setup target over the population the walk returns, each source standing asserted at no carriage return and at exactly one closing line feed, and the source byte cut execution computed beside it at its ninety nine seats, adding no reading and no command.";
+    let slice_line = "- Slice 33 has landed. It carries the assertion of the byte form of the thirty three sources under rust/src whole, one pin born in the setup target over the population the walk returns, each source standing asserted at no carriage return and at exactly one closing line feed, and the source byte cut execution computed beside it at its ninety nine seats, adding no reading and no command.";
     assert!(lines.contains(&slice_line));
-    assert!(text.contains("Closed perfection rounds, 31 of 100"));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
 }
 
 #[test]
