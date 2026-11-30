@@ -169,31 +169,33 @@ fn readme_reports_the_round_three_status() {
     // again at the Round 30 slice for the same consequence,
     // and altered again at the Round 31 slice for the same
     // consequence, and altered again at the Round 32 slice
-    // for the same consequence, and restored in part at the
-    // Round 27 closure, the slice of Round 27 passing to has
-    // landed while the slices of the four later rounds stand
-    // in review still, and restored in part at the Round 28
-    // closure, the slice of Round 28 passing to has landed
-    // while the slices of the three later rounds stand in
-    // review still, and restored in part at the Round 29
-    // closure, the slice of Round 29 passing to has landed
-    // while the slices of the two later rounds stand in
-    // review still, and restored in part at the Round 30
-    // closure, the slice of Round 30 passing to has landed
-    // while the slice of the one later round stands in
-    // review still, and restored in part at the Round 31
-    // closure, the slice of Round 31 passing to has landed
-    // while the slice of the one later round stands in
-    // review still, and restored in part at the Round 32
-    // closure, the slice of Round 32 passing to has landed,
-    // no slice standing in review still. This pin counts the
-    // slices standing in review across the whole README. No
-    // slice stands in review, every slice line standing at
-    // has landed, so the count stands at zero, no closure
-    // standing open under any rule. The round pins below
-    // hold the standing lines and the slice lines
-    // themselves.
-    assert_eq!(text.matches("built and in review").count(), 0);
+    // for the same consequence, and altered again at the
+    // Round 33 slice for the same consequence, and restored
+    // in part at the Round 27 closure, the slice of Round 27
+    // passing to has landed while the slices of the four
+    // later rounds stand in review still, and restored in
+    // part at the Round 28 closure, the slice of Round 28
+    // passing to has landed while the slices of the three
+    // later rounds stand in review still, and restored in
+    // part at the Round 29 closure, the slice of Round 29
+    // passing to has landed while the slices of the two
+    // later rounds stand in review still, and restored in
+    // part at the Round 30 closure, the slice of Round 30
+    // passing to has landed while the slice of the one later
+    // round stands in review still, and restored in part at
+    // the Round 31 closure, the slice of Round 31 passing to
+    // has landed while the slice of the one later round
+    // stands in review still, and restored in part at the
+    // Round 32 closure, the slice of Round 32 passing to has
+    // landed while the slice of the one later round stands
+    // in review still. This pin counts the slices standing
+    // in review across the whole README. One slice stands in
+    // review, the slice of Round 33 standing at built and in
+    // review, every other slice line standing at has landed,
+    // so the count stands at one, one closure standing open
+    // under GJ-68. The round pins below hold the standing
+    // lines and the slice lines themselves.
+    assert_eq!(text.matches("built and in review").count(), 1);
 }
 
 #[test]
@@ -2960,5 +2962,74 @@ fn contract_carries_the_round_thirty_two_obligations() {
     assert_eq!(
         gj66,
         "### GJ-66 full form, the source byte cut execution\n\nGJ-66. The source byte cut execution. The failure mode standing at the byte form as GJ-65 lands, a source carrying every line whole with its line endings re-terminated or its closing line feed removed or doubled, and passing every pin as landed, stands executed on the Round 32 slice tree in its own fresh target directory at each seat GJ-65 reaches, each of the thirty three sources standing re-terminated whole and its closing line feed standing removed and its closing line feed standing doubled, ninety nine cuts in all, and its failing set stands read from assertion failures alone, a failure of the environment standing beside the set and never inside it. The set as computed by the Round 32 design stands at the one pin GJ-65 lands at each seat, and on the merged tree the slice stands on the same ninety nine cuts pass whole over every pin, the gap GJ-65 closes standing proven in both directions. Every parting between the executed set and the computed set stands named in the execution record the slice carries in the setup target over the pin GJ-65 lands. The record states no posture it did not execute, and the round that carries this obligation does not close while the execution it charges stands unexecuted. Test, rust/tests/test_setup.rs.\n"
+    );
+}
+
+// GJ-67 stands met as the assertion of the head form of the
+// thirty three sources under rust/src whole, one pin born in
+// the setup target over the population the walk returns,
+// asserting over each source that no byte order mark stands
+// at its head. The thirty three cuts of GJ-68 stand executed
+// on the slice tree, each of the thirty three sources
+// standing with a byte order mark prepended at its head,
+// each cut falling at the one pin GJ-67 lands alone, and the
+// same thirty three cuts pass whole over every pin of the
+// merged tree the slice stands on, each in its own fresh
+// target directory. The suite's census stands at 851. This
+// block asserts nothing.
+
+#[test]
+fn sources_carry_no_byte_order_mark() {
+    let sources = crate_sources();
+    for (_, text) in &sources {
+        assert!(!text.starts_with('\u{feff}'));
+    }
+}
+
+#[test]
+fn readme_reports_the_round_thirty_three_status() {
+    let text = root_text("README.md");
+    let lines = lines_of(&text);
+    let standing = "- Contract, GJ-67 met and GJ-68 not yet met. They stand in full form in CONTRACT.md, GJ-67 standing as the assertion of the head form of the thirty three sources under rust/src whole and GJ-68 as the source head cut execution beside it, and Round 33 stands in review on slice 34, with the head form standing asserted as charged, one pin born in the setup target over the population the walk returns, asserting over each source that no byte order mark stands at its head, the one form of those texts every pin as landed reads past, every pin that reads any source as data asserting over containments of the whole text whose needles stand beyond the first character, and the source head cut execution of GJ-68 standing executed whole as first executions in the order its obligation charges, each of the thirty three cuts falling at the one pin GJ-67 lands alone on the slice tree and passing whole over every pin of the merged tree the slice stands on, each in its own fresh target directory, and no closure standing open under any other rule, the count standing at zero with every earlier slice line standing at has landed, and FIX-GJ-30 standing free and unspent.";
+    assert!(lines.contains(&standing));
+    let slice_line = "- Slice 34 stands built and in review. It carries the assertion of the head form of the thirty three sources under rust/src whole, one pin born in the setup target over the population the walk returns, each source standing asserted at no byte order mark at its head, and the source head cut execution computed beside it at its thirty three seats, adding no reading and no command.";
+    assert!(lines.contains(&slice_line));
+    assert!(text.contains("Closed perfection rounds, 32 of 100"));
+}
+
+#[test]
+fn contract_carries_the_round_thirty_three_obligations() {
+    let text = root_text("CONTRACT.md");
+    let lines = lines_of(&text);
+    let gj67 = contract_section(
+        &text,
+        "### GJ-67 full form, the head form of the source texts asserted",
+    );
+    assert!(gj67.contains("GJ-67. The head form of the source texts asserted. The thirty three sources under rust/src stand in one head form, no byte order mark standing at the head of any of them, each source opening on the first character of its first line, and as landed no pin asserts that form, every pin that reads any source as data asserting over containments of the whole text whose needles stand beyond the first character, the plurality pin filtering the sources the walk returns on a containment and asserting the defining set standing at the agreement module alone with a containment over the aggregate module beside it, and the add reading pin asserting a containment over the agreement module and its absence over the canvass and the roll modules, and the doc citation pin of GJ-46 asserting two containments over the answers module, and the byte pin of GJ-65 asserting over each source that no carriage return stands in it and that it ends with exactly one line feed, a mark at the head moving neither limb, and no other pin of the suite reading any source as data, the sources standing compiled and behaviourally pinned and read as text at those seats alone, so a source carrying a mark at its head would yield the same containments and the same defining set as the standing source and pass every pin as landed though its first line stood changed in its first character, the mark standing stripped by the compiler's own reading at the file's head, so the marked source compiles as the standing source and no token of any source moves. One pin in rust/tests/test_setup.rs, born in this slice, asserts the head form whole over the population the walk returns, the same population the plurality pin reads, asserting over each source the walk returns that its text does not begin with a byte order mark, so a source carrying a mark at its head falls at that pin though every line it carries stood whole and its endings and its close stood in the one byte form of GJ-65. No word and no line of any source moves under this obligation, and no behaviour and no figure and no golden moves, the cure standing test only in the setup target. Test, rust/tests/test_setup.rs."));
+    assert_eq!(
+        lines
+            .iter()
+            .filter(
+                |line| **line == "### GJ-67 full form, the head form of the source texts asserted"
+            )
+            .count(),
+        1
+    );
+    assert_eq!(
+        gj67,
+        "### GJ-67 full form, the head form of the source texts asserted\n\nGJ-67. The head form of the source texts asserted. The thirty three sources under rust/src stand in one head form, no byte order mark standing at the head of any of them, each source opening on the first character of its first line, and as landed no pin asserts that form, every pin that reads any source as data asserting over containments of the whole text whose needles stand beyond the first character, the plurality pin filtering the sources the walk returns on a containment and asserting the defining set standing at the agreement module alone with a containment over the aggregate module beside it, and the add reading pin asserting a containment over the agreement module and its absence over the canvass and the roll modules, and the doc citation pin of GJ-46 asserting two containments over the answers module, and the byte pin of GJ-65 asserting over each source that no carriage return stands in it and that it ends with exactly one line feed, a mark at the head moving neither limb, and no other pin of the suite reading any source as data, the sources standing compiled and behaviourally pinned and read as text at those seats alone, so a source carrying a mark at its head would yield the same containments and the same defining set as the standing source and pass every pin as landed though its first line stood changed in its first character, the mark standing stripped by the compiler's own reading at the file's head, so the marked source compiles as the standing source and no token of any source moves. One pin in rust/tests/test_setup.rs, born in this slice, asserts the head form whole over the population the walk returns, the same population the plurality pin reads, asserting over each source the walk returns that its text does not begin with a byte order mark, so a source carrying a mark at its head falls at that pin though every line it carries stood whole and its endings and its close stood in the one byte form of GJ-65. No word and no line of any source moves under this obligation, and no behaviour and no figure and no golden moves, the cure standing test only in the setup target. Test, rust/tests/test_setup.rs.\n"
+    );
+    let gj68 = contract_section(&text, "### GJ-68 full form, the source head cut execution");
+    assert!(gj68.contains("GJ-68. The source head cut execution. The failure mode standing at the head form as GJ-67 lands, a source carrying every line whole and standing in the one byte form of GJ-65 and carrying a byte order mark at its head, and passing every pin as landed, stands executed on the Round 33 slice tree in its own fresh target directory at each seat GJ-67 reaches, each of the thirty three sources standing with a byte order mark prepended at its head, thirty three cuts in all, and its failing set stands read from assertion failures alone, a failure of the environment standing beside the set and never inside it. The set as computed by the Round 33 design stands at the one pin GJ-67 lands at each seat, and on the merged tree the slice stands on the same thirty three cuts pass whole over every pin, the gap GJ-67 closes standing proven in both directions. Every parting between the executed set and the computed set stands named in the execution record the slice carries in the setup target over the pin GJ-67 lands. The record states no posture it did not execute, and the round that carries this obligation does not close while the execution it charges stands unexecuted. Test, rust/tests/test_setup.rs."));
+    assert_eq!(
+        lines
+            .iter()
+            .filter(|line| **line == "### GJ-68 full form, the source head cut execution")
+            .count(),
+        1
+    );
+    assert_eq!(
+        gj68,
+        "### GJ-68 full form, the source head cut execution\n\nGJ-68. The source head cut execution. The failure mode standing at the head form as GJ-67 lands, a source carrying every line whole and standing in the one byte form of GJ-65 and carrying a byte order mark at its head, and passing every pin as landed, stands executed on the Round 33 slice tree in its own fresh target directory at each seat GJ-67 reaches, each of the thirty three sources standing with a byte order mark prepended at its head, thirty three cuts in all, and its failing set stands read from assertion failures alone, a failure of the environment standing beside the set and never inside it. The set as computed by the Round 33 design stands at the one pin GJ-67 lands at each seat, and on the merged tree the slice stands on the same thirty three cuts pass whole over every pin, the gap GJ-67 closes standing proven in both directions. Every parting between the executed set and the computed set stands named in the execution record the slice carries in the setup target over the pin GJ-67 lands. The record states no posture it did not execute, and the round that carries this obligation does not close while the execution it charges stands unexecuted. Test, rust/tests/test_setup.rs.\n"
     );
 }
