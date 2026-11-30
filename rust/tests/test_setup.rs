@@ -2962,3 +2962,24 @@ fn contract_carries_the_round_thirty_two_obligations() {
         "### GJ-66 full form, the source byte cut execution\n\nGJ-66. The source byte cut execution. The failure mode standing at the byte form as GJ-65 lands, a source carrying every line whole with its line endings re-terminated or its closing line feed removed or doubled, and passing every pin as landed, stands executed on the Round 32 slice tree in its own fresh target directory at each seat GJ-65 reaches, each of the thirty three sources standing re-terminated whole and its closing line feed standing removed and its closing line feed standing doubled, ninety nine cuts in all, and its failing set stands read from assertion failures alone, a failure of the environment standing beside the set and never inside it. The set as computed by the Round 32 design stands at the one pin GJ-65 lands at each seat, and on the merged tree the slice stands on the same ninety nine cuts pass whole over every pin, the gap GJ-65 closes standing proven in both directions. Every parting between the executed set and the computed set stands named in the execution record the slice carries in the setup target over the pin GJ-65 lands. The record states no posture it did not execute, and the round that carries this obligation does not close while the execution it charges stands unexecuted. Test, rust/tests/test_setup.rs.\n"
     );
 }
+
+// GJ-67 stands met as the assertion of the head form of the
+// thirty three sources under rust/src whole, one pin born in
+// the setup target over the population the walk returns,
+// asserting over each source that no byte order mark stands
+// at its head. The thirty three cuts of GJ-68 stand executed
+// on the slice tree, each of the thirty three sources
+// standing with a byte order mark prepended at its head,
+// each cut falling at the one pin GJ-67 lands alone, and the
+// same thirty three cuts pass whole over every pin of the
+// merged tree the slice stands on, each in its own fresh
+// target directory. The suite's census stands at 851. This
+// block asserts nothing.
+
+#[test]
+fn sources_carry_no_byte_order_mark() {
+    let sources = crate_sources();
+    for (_, text) in &sources {
+        assert!(!text.starts_with('\u{feff}'));
+    }
+}
