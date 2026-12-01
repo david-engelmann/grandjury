@@ -269,13 +269,14 @@ finish, actual usage 18400 against a last projection of 779294.117647, inside th
 `grandjury` ships a root composite `action.yml` so any workflow can install `grandjury` onto `PATH` and run a check or reading in two lines of YAML.
 
 ```yaml
-- uses: david-engelmann/grandjury@v0.2.0
+- uses: david-engelmann/grandjury@main
   with:
+    version: source
     command: tally
     target-path: examples/recorded_poll.json
 ```
 
-Leave `command` empty if you want to install `grandjury` once and invoke multiple commands in subsequent workflow steps.
+The `v0.2.0` tag is not cut yet, so pin `@main` and build from source with `version: source` until it is. Leave `command` empty if you want to install `grandjury` once and invoke multiple commands in subsequent workflow steps.
 
 ## Offline Manual Page (`man/grandjury.1`)
 
