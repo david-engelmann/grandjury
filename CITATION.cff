@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use Grandjury in research or engineering benchmarks, please cite this software."
 type: software
 title: "Grandjury"
-abstract: "Grandjury is a Rust library and command line tool that aggregates recorded multi model jury votes, abstentions, dissent, and API spend across poll waves."
+abstract: "Grandjury is a Rust library and command line tool that aggregates recorded answers to a question and prints readings over them."
 authors:
   - family-names: "Engelmann"
     given-names: "David"

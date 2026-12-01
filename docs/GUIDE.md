@@ -1,6 +1,6 @@
 # Grandjury User Guide
 
-Grandjury aggregates recorded multi-model answers to discrete questions, separating valid votes from low-confidence abstentions and spoiled ballots, summing exact per-response API spend, and printing twenty-two consensus, dissent, and wave-stability readings.
+Grandjury is a Rust library and command line tool that aggregates recorded answers to a question and prints readings over them.
 
 ## Installation
 
