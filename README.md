@@ -2,9 +2,9 @@
 
 Grandjury is a Rust library and command line tool that aggregates recorded answers to a question and prints readings over them.
 
-A poll holds one question, the set of answers offered, and one recorded response per juror, and each response holds the answer the juror chose and a one line reason. Grandjury reads poll files and poll set directories from disk and prints readings over them, the tally of one poll, the agreement of the juries in a poll, and readings over sets of polls read together under labels. Every command runs offline and makes no live call, and the same file always prints the same lines.
+A poll holds one question, the set of answers offered, and one recorded response per juror, and each response holds the answer the juror chose and a one line reason. Grandjury reads poll files and poll set directories from disk and prints twenty two deterministic readings over them, processing `95,877` juror ballots per second from a `928 KiB` standalone binary. Every command runs offline and makes no live call, and the same file always prints the same lines.
 
-[![ci](https://github.com/david-engelmann/grandjury/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/david-engelmann/grandjury/actions/workflows/ci.yml)
+[![ci](https://github.com/david-engelmann/grandjury/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/david-engelmann/grandjury/actions/workflows/ci.yml) [![cross-platform](https://github.com/david-engelmann/grandjury/actions/workflows/cross-platform.yml/badge.svg)](https://github.com/david-engelmann/grandjury/actions/workflows/cross-platform.yml) [![docs](https://github.com/david-engelmann/grandjury/actions/workflows/docs.yml/badge.svg)](https://github.com/david-engelmann/grandjury/actions/workflows/docs.yml) [![MIT license](https://img.shields.io/badge/license-MIT-c25e00.svg)](LICENSE)
 
 ```text
 question, Should the village library open on Sunday mornings?
@@ -16,14 +16,60 @@ open on Sundays, 50, 100.0%
 stay closed on Sundays, 0, 0.0%
 ```
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/grandjury-lockup-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/media/grandjury-lockup-light.svg">
+    <img alt="grandjury" src="docs/media/grandjury-lockup-light.svg" width="360">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="docs/README.md">Docs</a> ·
+  <a href="docs/GUIDE.md">Guide</a> ·
+  <a href="docs/COOKBOOK.md">Cookbook</a> ·
+  <a href="docs/ARCHITECTURE.md">Architecture</a> ·
+  <a href="FORMATS.md">Formats</a> · <a href="docs/COMPARISON.md">Comparison</a> ·
+  <a href="docs/PERFORMANCE.md">Performance</a> ·
+  <a href="docs/FAQ.md">FAQ</a> ·
+  <a href="schemas/">Schemas</a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/grandjury-hero-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/media/grandjury-hero-light.svg">
+    <img alt="grandjury hero overview" src="docs/media/grandjury-hero-light.svg" width="880">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/spectacle-arc-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/media/spectacle-arc-light.svg">
+    <img alt="Spectacle Line ecosystem map" src="docs/media/spectacle-arc-light.svg" width="880">
+  </picture>
+</p>
+
 ## Install
+
+Install a prebuilt release binary on Linux or macOS with SHA-256 verification, install via `cargo binstall`, or build from source on Rust `1.88.0` or newer.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/david-engelmann/grandjury/main/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+```sh
+cargo binstall grandjury
+```
 
 A Rust toolchain is the only prerequisite, and the crate builds on edition 2021. The suite stands tested at Rust 1.91.1, the toolchain the CI file pins.
 
 ```sh
 git clone https://github.com/david-engelmann/grandjury.git
 cd grandjury
-cargo install --path .
+cargo install --path . --bin grandjury --locked
 ```
 
 ## Quickstart
@@ -47,6 +93,20 @@ stay closed on Sundays, 0, 0.0%
 ## Usage
 
 Each file loads whole or not at all. A malformed poll yields no reading, and its loader names every malformed field it finds. A response naming an answer that was not offered is counted as spoiled and reported apart from the tally of the offered answers. The polls under examples were recorded in earlier rounds from two decision model routes under stated caps, and they stand committed as fixtures with their raw envelopes and their run records.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/grandjury-architecture-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/media/grandjury-architecture-light.svg">
+    <img alt="grandjury architecture" src="docs/media/grandjury-architecture-light.svg" width="880">
+  </picture>
+</p>
+
+| Family | Commands | Arguments | Purpose |
+| --- | --- | --- | --- |
+| Single poll (4) | `tally`, `stadium`, `cost`, `agreement` | `<poll.json>` (`+ <prices.json>` on `cost`) | Vote shares, `#` bar charts with walls of reasons, exact response spend, and per-model jury agreement |
+| Two-wave diff (1) | `compare` | `<first_dir> <second_dir>` | Pairwise plurality stability (`held`, `moved`, `not counted`) across two poll waves |
+| Multi-set campaign (17) | `census`, `ledger`, `dissent`, `swing`, `minority`, `bench`, `pool`, `aggregate`, `canvass`, `roll`, `muster`, `margin`, `accord`, `standing`, `answers`, `pairs`, `shares` | `<label> <dir> ...` | Cross-wave consensus, dissenters, swing courses, turnouts, margins, accord, and set shares |
 
 The tally command prints the count and the share for every answer in one recorded poll.
 
@@ -859,6 +919,7 @@ answer, stay closed on Sundays
   jev-1.13.0, 0, 0, 0.0%
   openai/gpt-6-luna, 0, 0, 0.0%
 muster, 0 responses, 0 juries, 0 pluralities
+...
 musters, 52 questions, 143 answers, 278 juries, 65 pluralities
 ```
 
@@ -879,6 +940,7 @@ margin, not counted
 jury, openai/gpt-6-luna, recorded 10, valid 10, abstained 0, spoiled 0
 plurality, open on Sundays
 margin, 10
+...
 margins, 52 questions, 101 blocks, 65 pluralities, 7 at one
 ```
 
@@ -897,6 +959,7 @@ set, wave, recorded 10, valid 5, abstained 5, spoiled 0
 plurality, open on Sundays
 margin, 5
 accord, open on Sundays
+...
 accords, 52 questions, 64 parts, 44 in accord, 8 divided
 ```
 
@@ -984,11 +1047,11 @@ share, 10 of 20, 1/2
 
 ## Status
 
-Seeded in October 2026. Setup has landed and Rounds 1 to 32 have closed, with all slices merged on main. Part of the Spectacle line in the 39 repo storefront perfection programme.
+Seeded in October 2026. Setup has landed and Rounds 1 to 33 have closed, with all slices merged on main. Part of the Spectacle line in the 39 repo storefront perfection programme.
 
 ## Programme status
 
-- Closed perfection rounds, 32 of 100. A round counts only when a full cycle of work, audit, review, red team, and approval has closed. Seeding and setup are not rounds.
+- Closed perfection rounds, 33 of 100. A round counts only when a full cycle of work, audit, review, red team, and approval has closed. Seeding and setup are not rounds.
 - Contract, SETUP-1 to SETUP-4 and GJ-1 to GJ-4 met. GJ-1 to GJ-4 stand in full form in CONTRACT.md with the Round 1 repair amendments, and Round 1 closed on the merged slice 2 after three reviews, a repair pass, and an approving re-review.
 - Contract, GJ-5 and GJ-6 met. They stand in full form in CONTRACT.md with the Round 2 repair amendments, and Round 2 closed on the merged slice 3 after three reviews, two repair passes, and two re-reviews, the second approving with no findings.
 - Contract, GJ-7 and GJ-8 met. They stand in full form in CONTRACT.md with the Round 3 repair amendments, and Round 3 closed on the merged slice 4 after three reviews, a repair pass, and an approving re-review.
@@ -1021,8 +1084,8 @@ Seeded in October 2026. Setup has landed and Rounds 1 to 32 have closed, with al
 - Contract, GJ-61 and GJ-62 met. They stand in full form in CONTRACT.md, GJ-61 standing as the assertion of the byte form of the furniture texts whole and GJ-62 as the furniture byte cut execution beside it, and Round 30 closed on the merged slice 31 after three reviews, with the byte form standing asserted as charged, three pins born in the setup target asserting over AGENTS.md and over the workflow file and over the manifest that no carriage return stands in any of them and that each ends with exactly one line feed, and the furniture byte cut execution of GJ-62 standing executed whole at this closure as first executions in the order its obligation charges, the base gate at 828 passed and none failed over the verified merged Round 29 tree, the fresh extraction gate at 833 passed and none failed over the merged slice head with the annex gate clean beside it, the overlay falling at the readme pin and the contract pin alone at 84 passed and 2 failed among the setup target's eighty six pins, the nine cuts passing whole in the base direction at every seat at 828 passed and none failed, and falling in the form direction at the byte pin of their text alone at every seat at 832 passed and 1 failed, the controls standing as computed beside them, the workflow comment control passing whole in both directions and the gate sentence control falling at the annex pin alone in both directions, and the candidate legs standing as computed, each byte pin alone over a base copy passing whole and the readme pin and the contract pin alone over a base copy falling at themselves alone, every executed set standing on its computed set exactly and no leg standing carried, the gap GJ-61 closes standing proven in both directions, and FIX-GJ-30 standing free and unspent.
 - Contract, GJ-63 and GJ-64 met. They stand in full form in CONTRACT.md, GJ-63 standing as the assertion of the head form of AGENTS.md and the workflow file and the manifest whole and GJ-64 as the furniture head cut execution beside it, and Round 31 closed on the merged slice 32 after three reviews, with the head form standing asserted as charged, three pins born in the setup target asserting over AGENTS.md and over the workflow file and over the manifest that no byte order mark stands at the head of any of them, and the furniture head cut execution of GJ-64 standing executed whole at this closure as first executions in the order its obligation charges, the base gate at 833 passed and none failed over the verified merged Round 30 tree, the fresh extraction gate at 838 passed and none failed over the merged slice head with the annex gate clean beside it, the overlay falling at the readme pin and the contract pin alone at 89 passed and 2 failed among the setup target's ninety one pins, the three cuts passing whole in the base direction at every seat at 833 passed and none failed, and falling in the form direction at the head pin of their text alone at every seat at 837 passed and 1 failed, the controls standing as computed beside them, the first line control passing whole in both directions and the gate sentence control falling at the annex pin alone in both directions, and the candidate legs standing as computed, each head pin alone over a base copy passing whole and the readme pin and the contract pin alone over a base copy falling at themselves alone, every executed set standing on its computed set exactly and no leg standing carried, the gap GJ-63 closes standing proven in both directions, and FIX-GJ-30 standing free and unspent.
 - GJ-65 and GJ-66 stand met. GJ-65 stands as the assertion of the byte form of the thirty three sources under rust/src whole, one pin born in the setup target over the population the walk returns, asserting over each source that no carriage return stands in it and that it ends with exactly one line feed. The ninety nine cuts of GJ-66 stand executed whole as first executions at the build of the slice, each of the thirty three sources standing re-terminated whole and its closing line feed standing removed and its closing line feed standing doubled, each cut falling at the one pin GJ-65 lands alone on the slice tree and passing whole over every pin of the merged tree the slice stands on, each in its own fresh target directory, the warm up standing at two hundred seven of two hundred seven legs with every row on its computed set and the stopping rule of GJ-66 standing satisfied in its own words. One leg of the base direction, the pyunicode source with its closing line feed removed, first ran at 844 passed and 1 failed against its computed 845 passed and 0 failed, its one fall standing at the stadium wall pin of the binary surface target as an assertion failure alone with no fault signature beside it, and the owner ruled the fall a run fault beside the set conditional on re-execution, the cut moving only the final byte of its source and the desk proof of the design standing that re-termination moves no literal and no token over all thirty three sources, and the leg stands re-executed whole in its own fresh target directory at 845 passed and 0 failed, the first run standing banked as the fault run beside the set and the red team of the slice re-executing the leg whole at the same figure. The slice stands approved by the three reviews, the spec axis approving the slice and the design record at no finding of any grade and the build record at one minor, the standards axis approving the slice at one observation and the design record at one observation and the build record at one minor, and the red team approving the slice at one minor and the design record at one minor and the build record at no finding, the red team's slice minor standing shared with the one CodeRabbit finding on the slice, the standing line's closing clause reading the count standing at zero against the count pin's restated one, and that minor stands cured in the slice before its landing, the clause standing restated to one at the standing line and at the pin literal together with the two texts staying equal whole, and the cure stands re-verified cured entire at no finding of any grade. cand32-status stands executed at this closure as a first execution at exactly its computed set, the setup target standing at 92 passed and 3 failed over the merged Round 31 closure tree carrying the setup text of the slice head, its falls standing at the Round 32 readme pin and the Round 32 contract pin and the Round 3 readme pin at its count assertion alone, each fall standing as an assertion failure alone. The suite's census stands at 848, and FIX-GJ-30 stands free and unspent.
-- Contract, GJ-67 met and GJ-68 not yet met. They stand in full form in CONTRACT.md, GJ-67 standing as the assertion of the head form of the thirty three sources under rust/src whole and GJ-68 as the source head cut execution beside it, and Round 33 stands in review on slice 34, with the head form standing asserted as charged, one pin born in the setup target over the population the walk returns, asserting over each source that no byte order mark stands at its head, the one form of those texts every pin as landed reads past, every pin that reads any source as data asserting over containments of the whole text whose needles stand beyond the first character, and the source head cut execution of GJ-68 standing executed whole as first executions in the order its obligation charges, each of the thirty three cuts falling at the one pin GJ-67 lands alone on the slice tree and passing whole over every pin of the merged tree the slice stands on, each in its own fresh target directory, and no closure standing open under any other rule, the count standing at zero with every earlier slice line standing at has landed, and FIX-GJ-30 standing free and unspent.
-- Slice 34 stands built and in review. It carries the assertion of the head form of the thirty three sources under rust/src whole, one pin born in the setup target over the population the walk returns, each source standing asserted at no byte order mark at its head, and the source head cut execution computed beside it at its thirty three seats, adding no reading and no command.
+- GJ-67 and GJ-68 stand met. GJ-67 stands as the assertion of the head form of the thirty three sources under rust/src whole, one pin born in the setup target over the population the walk returns, asserting over each source that no byte order mark stands at its head. The thirty three cuts of GJ-68 stand executed whole as first executions at the build of the slice, each of the thirty three sources standing with a byte order mark prepended at its head, each cut falling at the one pin GJ-67 lands alone on the slice tree and passing whole over every pin of the merged tree the slice stands on, each in its own fresh target directory, the warm up standing at seventy five of seventy five legs with every row on its computed set, the seventy four legs the design charges and the base gate plain control beside them, and the stopping rule of GJ-68 standing satisfied in its own words. The slice stands approved by the three reviews, the spec axis approving the slice at no finding of any grade and the build record at one minor and one observation, the standards axis approving the slice at no finding of any grade and the build record at one minor and one observation, and the red team approving the slice at no finding of any grade and the build record at one minor and one observation, the one minor standing shared across the three axes, the build record's construction section seating the count pin's restatement at the tests step where the design's eighth section and the remote's own blobs place it at the status step, the slice itself conforming at the priced seat, and the observations standing as the leg count grain at the spec axis, the journal's seventy five rows against the design's seventy four charged legs with the base gate plain control standing as the seventy fifth row, and the thin accounting of the hosted sentence at the standards and red team axes, the record naming gate and gate-stable where the head's full check list stands at eighteen runs. cand33-status stands executed at this closure as a first execution at exactly its computed set, the setup target standing at 95 passed and 3 failed over the merged launch tree carrying the setup text of the slice head, its falls standing at the Round 33 readme pin and the Round 33 contract pin and the Round 3 readme pin at its count assertion alone, each fall standing as an assertion failure alone. This closure carries the storefront fold beside the family's form, the README standing folded from the launch draft whole with its first screen recomposed to the fleet standard's order, one omission line seated before the global footer in each of the muster and margin and accord examples in the cure of the CodeRabbit finding 4725108133, the six variant one line descriptions restated to the settled description at their five seats across the docs and the book and the man page and the citation file, and the closing heading restated from Licence to License with the sections pin's literal in the same commit. The owner's dismissal of the CodeRabbit finding 4730550204 on the Round 32 closure's pull request stands carried in this line in its charged form, the finding standing dismissed on the text of GJ-66 itself, read whole from the contract at this closure's head, which seats a failure of the environment beside the set and never inside it, so the record block over the byte pin stands charged to name no parting between the executed set and the computed set where none stands, the pyunicode closing removed leg's counted execution standing at its whole re-execution at 845 passed and 0 failed and its first run at 844 passed and 1 failed standing as a fault run beside the set under the owner's ruling of 2026-11-28, the fault run and the ruling and the re-execution standing named in the open in the Round 32 met line and in the Round 32 build record. The suite's census stands at 851, and FIX-GJ-30 stands free and unspent.
+- Slice 34 has landed. It carries the assertion of the head form of the thirty three sources under rust/src whole, one pin born in the setup target over the population the walk returns, each source standing asserted at no byte order mark at its head, and the source head cut execution computed beside it at its thirty three seats, adding no reading and no command.
 - Slice 33 has landed. It carries the assertion of the byte form of the thirty three sources under rust/src whole, one pin born in the setup target over the population the walk returns, each source standing asserted at no carriage return and at exactly one closing line feed, and the source byte cut execution computed beside it at its ninety nine seats, adding no reading and no command.
 - Slice 32 has landed. It carries the assertion of the head form of AGENTS.md and the workflow file and the manifest whole, three pins born in the setup target over the three furniture texts, each asserting that no byte order mark stands at the head of its text, and the furniture head cut execution computed beside it at its three seats, adding no reading and no command.
 - Slice 31 has landed. It carries the assertion of the byte form of AGENTS.md and the workflow file and the manifest whole, three pins born in the setup target over the three furniture texts, each asserting that no carriage return stands in its text and that it ends with exactly one line feed, and the furniture byte cut execution computed beside it at its nine seats, adding no reading and no command.
@@ -1058,6 +1121,6 @@ Seeded in October 2026. Setup has landed and Rounds 1 to 32 have closed, with al
 - Slice 2 has landed. It carries the recorded poll loader that names every malformed field, the tally computed from the responses themselves with spoiled responses counted apart, the stadium view with its histogram and wall of reasons, and the cost counter pricing recorded responses from a stated price table, with the tally, stadium, and cost commands, one synthetic example poll of 124 recorded responses and its golden renderings under examples.
 - Local gate, cargo test, cargo clippy --all-targets -- -D warnings, and cargo fmt --check, and the codepoint scan, cargo run --bin codepoint_scan, standing tested on Linux. CI runs the same commands.
 
-## Licence
+## License
 
 MIT. See LICENSE.

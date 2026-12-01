@@ -8,7 +8,7 @@
 
 # Grandjury Documentation
 
-Multi-model jury polling, sub-0.5 confidence abstention, flat per-response spend, and twenty-two consensus readings.
+Grandjury is a Rust library and command line tool that aggregates recorded answers to a question and prints readings over them.
 
 <p align="center">
   <img alt="grandjury terminal demo" src="media/money-shot.gif" width="840">
