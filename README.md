@@ -4,7 +4,13 @@ Grandjury is a Rust library and command line tool that aggregates recorded answe
 
 A poll holds one question, the set of answers offered, and one recorded response per juror, and each response holds the answer the juror chose and a one line reason. Grandjury reads poll files and poll set directories from disk and prints twenty two deterministic readings over them, processing `95,877` juror ballots per second from a `928 KiB` standalone binary. Every command runs offline and makes no live call, and the same file always prints the same lines.
 
-[![ci](https://github.com/david-engelmann/grandjury/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/david-engelmann/grandjury/actions/workflows/ci.yml) [![cross-platform](https://github.com/david-engelmann/grandjury/actions/workflows/cross-platform.yml/badge.svg)](https://github.com/david-engelmann/grandjury/actions/workflows/cross-platform.yml) [![docs](https://github.com/david-engelmann/grandjury/actions/workflows/docs.yml/badge.svg)](https://github.com/david-engelmann/grandjury/actions/workflows/docs.yml) [![MIT license](https://img.shields.io/badge/license-MIT-c25e00.svg)](LICENSE)
+### 30-second run
+
+Run the tally command over the recorded poll example from the root of the clone.
+
+```sh
+grandjury tally examples/recorded_poll.json
+```
 
 ```text
 question, Should the village library open on Sunday mornings?
@@ -15,6 +21,8 @@ abstained, 50
 open on Sundays, 50, 100.0%
 stay closed on Sundays, 0, 0.0%
 ```
+
+[![ci](https://github.com/david-engelmann/grandjury/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/david-engelmann/grandjury/actions/workflows/ci.yml) [![cross-platform](https://github.com/david-engelmann/grandjury/actions/workflows/cross-platform.yml/badge.svg)](https://github.com/david-engelmann/grandjury/actions/workflows/cross-platform.yml) [![docs](https://github.com/david-engelmann/grandjury/actions/workflows/docs.yml/badge.svg)](https://github.com/david-engelmann/grandjury/actions/workflows/docs.yml) [![MIT license](https://img.shields.io/badge/license-MIT-c25e00.svg)](LICENSE)
 
 <p align="center">
   <picture>
