@@ -61,7 +61,7 @@ The grandjury.cli module provides a main function and a console script named gra
 
 ## Scan scope amendment
 
-SETUP-3 says the codepoint scan counts U+2014 and U+2013 in every Markdown and text file in the repo. This amendment states the scope the scan enforces as a rule, in line with the Round 1 repairs in paceghost and corked. The scan counts the two codepoints in files whose suffix is .md, .txt, .py, .json, .toml, .yml, or .yaml, and in extensionless files, and it skips files under the ignored directories named in the scan itself. The original SETUP-3 text stands above as the record of the form the obligation started in.
+SETUP-3 says the codepoint scan counts U+2014 and U+2013 in every Markdown and text file in the repo. This amendment states the scope the scan enforces as a rule, in line with the Round 1 repairs in paceghost and stickler. The scan counts the two codepoints in files whose suffix is .md, .txt, .py, .json, .toml, .yml, or .yaml, and in extensionless files, and it skips files under the ignored directories named in the scan itself. The original SETUP-3 text stands above as the record of the form the obligation started in.
 
 ## Round 1 repair amendments
 
