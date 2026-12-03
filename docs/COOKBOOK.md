@@ -276,7 +276,7 @@ finish, actual usage 18400 against a last projection of 779294.117647, inside th
     target-path: examples/recorded_poll.json
 ```
 
-The `v0.2.0` tag is not cut yet, so pin `@main` and build from source with `version: source` until it is. Leave `command` empty if you want to install `grandjury` once and invoke multiple commands in subsequent workflow steps.
+The `v0.2.0` tag is not cut yet, so use `@main` and build from source with `version: source` until it is. `@main` tracks the branch and can resolve to a different commit on a later run, so use a full commit SHA when a fixed action version is required. Source mode runs `rustc -vV` and `cargo build --release --locked`, so `rustc` and `cargo` must already be on `PATH` on the runner. Leave `command` empty if you want to install `grandjury` once and invoke multiple commands in subsequent workflow steps.
 
 ## Offline Manual Page (`man/grandjury.1`)
 
