@@ -25,6 +25,8 @@ stay closed on Sundays, 0, 0.0%
 </p>
 
 <p align="center">
+  <a href="docs/THESIS.md">Thesis</a> ·
+  <a href="docs/EXPLAINER.md">Explainer</a> ·
   <a href="docs/README.md">Docs</a> ·
   <a href="docs/GUIDE.md">Guide</a> ·
   <a href="docs/COOKBOOK.md">Cookbook</a> ·
@@ -32,6 +34,7 @@ stay closed on Sundays, 0, 0.0%
   <a href="FORMATS.md">Formats</a> · <a href="docs/COMPARISON.md">Comparison</a> ·
   <a href="docs/PERFORMANCE.md">Performance</a> ·
   <a href="docs/FAQ.md">FAQ</a> ·
+  <a href="docs/DEMO.md">Demo</a> ·
   <a href="schemas/">Schemas</a>
 </p>
 
@@ -53,18 +56,18 @@ stay closed on Sundays, 0, 0.0%
 
 ## Install
 
-Install a prebuilt release binary on Linux or macOS with SHA-256 verification, install via `cargo binstall`, or build from source on Rust `1.88.0` or newer.
+Install a prebuilt `v0.2.0` release binary on Linux or macOS with `SHA256SUMS` verification, or build from source on Rust `1.88.0` or newer.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/david-engelmann/grandjury/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/david-engelmann/grandjury/main/install.sh | sh -s -- --version v0.2.0
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-```sh
-cargo binstall grandjury
-```
+A Rust toolchain is the only prerequisite when building from source, and the crate builds on edition 2021. The suite stands tested at Rust 1.91.1, the toolchain the CI file pins.
 
-A Rust toolchain is the only prerequisite, and the crate builds on edition 2021. The suite stands tested at Rust 1.91.1, the toolchain the CI file pins.
+```sh
+cargo install --git https://github.com/david-engelmann/grandjury --bin grandjury --locked
+```
 
 ```sh
 git clone https://github.com/david-engelmann/grandjury.git
@@ -72,12 +75,20 @@ cd grandjury
 cargo install --path . --bin grandjury --locked
 ```
 
+`cargo binstall` activates once `v0.2.0` is also published to crates.io.
+
+```sh
+cargo binstall grandjury
+```
+
 ## Quickstart
 
-Run the tally command over the recorded poll example from the root of the clone.
+Run the tally command over the recorded poll example from the root of the clone, exercise the typed Rust API in memory, and verify all 25 golden outputs.
 
 ```sh
 grandjury tally examples/recorded_poll.json
+cargo run --quiet --example quickstart
+bash examples/verify.sh
 ```
 
 ```text
@@ -89,6 +100,52 @@ abstained, 50
 open on Sundays, 50, 100.0%
 stay closed on Sundays, 0, 0.0%
 ```
+
+<p align="center">
+  <img alt="grandjury tallying recorded ballots, computing jury agreement, and pricing poll responses" src="docs/media/money-shot.gif" width="840">
+</p>
+
+The animation is a recorded session of real `grandjury` runs over the files under `examples/`. [docs/DEMO.md](docs/DEMO.md) shows how to record it again.
+
+### Scope and boundaries
+
+| Grandjury does | Grandjury does not |
+| --- | --- |
+| Aggregate recorded ballots across single polls, two-wave pairs, and labeled poll-set campaigns | Explore open-ended branching questions that do not yet have offered options (`myriad`) |
+| Separate `valid`, `abstained` (confidence below `0.5`), and `spoiled` responses explicitly | Call model APIs over the network or sample new answers from any of its twenty-two commands |
+| Compute exact `BigRational` vote shares, margins, accord, and flat per-response decimal costs | Hide abstentions inside percentages or extrapolate costs for unpriced model routes |
+| Refuse any malformed poll or price table whole while naming every reachable defect | Mutate any recorded poll, envelope, or price table on disk |
+
+### Related tools
+
+Grandjury is the structured multi-model ballot aggregator in the five-tool Spectacle Line. Read [docs/THESIS.md](docs/THESIS.md) for how deterministic voting composes with the rest of the suite.
+
+| Tool | Role in the Spectacle Line |
+| --- | --- |
+| [myriad](https://github.com/david-engelmann/myriad) | Maps branching open-ended investigations and `dibs` worker claims without ever declaring a winner |
+| [deadheat](https://github.com/david-engelmann/deadheat) | Races two competing attempts at one task under an objective pass/fail verification suite |
+| [stickler](https://github.com/david-engelmann/stickler) | Checks unified diffs against six built-in Python rules and arbitrates multi-route borderline verdicts |
+| [paceghost](https://github.com/david-engelmann/paceghost) | Projects mid-run token burn against standing ghosts and scores multi-day pace progressions |
+
+### Documentation
+
+The full searchable handbook is published at [david-engelmann.github.io/grandjury](https://david-engelmann.github.io/grandjury/).
+
+| Document | What it covers |
+| --- | --- |
+| [docs/THESIS.md](docs/THESIS.md) | Why explicit abstention accounting and per-model plurality tracking beat hidden judge prompts |
+| [docs/EXPLAINER.md](docs/EXPLAINER.md) | The problem, the mechanism, and six reproducible results with captured output |
+| [docs/README.md](docs/README.md) | The documentation map and design guarantees |
+| [docs/GUIDE.md](docs/GUIDE.md) | Installation, 60-second walkthrough, and the 22-command matrix |
+| [docs/COOKBOOK.md](docs/COOKBOOK.md) | Five-tool Spectacle pipeline and the reusable GitHub Action |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Four-stage pipeline, exact rational math, and input fencing |
+| [docs/COMPARISON.md](docs/COMPARISON.md) | Spectacle Line 5-tool boundary matrix (`135` commands total) |
+| [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | Measured `928 KiB` release binary and `95,877` ballots/s throughput |
+| [docs/DEMO.md](docs/DEMO.md) | How the terminal demo is recorded and rendered |
+| [examples/README.md](examples/README.md) | Fixture tour, 25 golden checks, and `bash examples/verify.sh` |
+| [FORMATS.md](FORMATS.md) | Normative version 1 JSON schemas alongside Draft 2020-12 `schemas/` |
+| [CONTRACT.md](CONTRACT.md) | Behavioural specification and numbered round obligations |
+| [CHANGELOG.md](CHANGELOG.md) | Release history |
 
 ## Usage
 

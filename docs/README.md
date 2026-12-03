@@ -24,6 +24,7 @@ Grandjury is a Rust library and command line tool that aggregates recorded answe
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Four-stage processing pipeline, module map, exact arithmetic guarantees, and input fencing |
 | [COMPARISON.md](COMPARISON.md) | Spectacle Line 5-tool boundary matrix and comparison against cloud eval SaaS and scripts |
 | [PERFORMANCE.md](PERFORMANCE.md) | Measured release binary size, sub-100ms benchmark latencies, and parser memory bounds |
+| [EXPLAINER.md](EXPLAINER.md) | The problem, the mechanism, and reproducible results with captured output |
 | [FAQ.md](FAQ.md) | Scope boundaries, exit codes (`0`, `1`, `2`, `120`), determinism, and troubleshooting |
 | [DEMO.md](DEMO.md) | How the terminal demo is recorded from real `grandjury` runs and rendered as a GIF |
 | [../FORMATS.md](../FORMATS.md) | Normative version 1 JSON and text input schemas, field rules, and minimal examples |
