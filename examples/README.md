@@ -1,59 +1,33 @@
 # Examples
 
-Every file here is synthetic and written for this repo. The JSON files are recorded polls, price tables and poll sets, and each `*-golden.txt` file is the exact output one grandjury command prints over them, committed so the readings can be checked byte for byte. Every reading runs offline over these files and makes no live call.
+Every file in this directory is synthetic and written for this repository. The JSON inputs hold recorded polls, decimal price tables, and multi-wave poll sets, and each `*-golden.txt` file holds the exact deterministic output printed by `grandjury`.
 
-## Run it
+## Verify every committed golden output
 
-From the root of a clone, build the binary and print the tally of the recorded poll.
-
-```sh
-cargo build --release
-./target/release/grandjury tally examples/recorded_poll.json
-```
-
-```text
-question, Should the village library open on Sunday mornings?
-responses, 100
-valid, 50
-spoiled, 0
-abstained, 50
-open on Sundays, 50, 100.0%
-stay closed on Sundays, 0, 0.0%
-```
-
-Then rerun every committed reading and compare it with its golden file.
+Build the release binary from the root of a clone and run `examples/verify.sh` to rerun all twenty-five committed golden checks byte for byte.
 
 ```sh
+cargo build --release --bin grandjury
 bash examples/verify.sh
 ```
 
 ```text
-ok   examples/stadium-golden.txt
-ok   examples/cost-golden.txt
-...
-ok   examples/shares-golden.txt
 25 checked, 0 failed
 ```
 
-The script exits 0 when every reading matches, 1 when any reading differs or any command fails, and 2 when it finds no binary. Set `GRANDJURY` to check a binary built somewhere else.
+The script exits with status `0` when all twenty-five outputs match, status `1` when any output differs, and status `2` when an explicit `GRANDJURY=/path/to/grandjury` override is not executable or building `grandjury` fails.
 
-## Inputs
+## Shipped inputs
 
 | Path | What it holds |
 | --- | --- |
-| [recorded_poll.json](recorded_poll.json) | One question, the village library on Sunday mornings, with 100 recorded responses |
-| [pilot_poll.json](pilot_poll.json) | The same question with 10 recorded responses |
-| [full_poll.json](full_poll.json) | The post office counter question with 8 recorded responses |
-| [constructed-pool.json](constructed-pool.json) | A small constructed poll on the night market gate, 5 responses |
-| [prices.json](prices.json), [pilot-prices.json](pilot-prices.json), [full-prices.json](full-prices.json) | Price tables for the cost reading |
-| [pilot/](pilot/) | The pilot set, 12 polls, their questions, raw envelopes, run record and incident file |
-| [full/](full/) | The full set, 40 polls with the same supporting files |
-| [wave/](wave/) | The second wave over the pilot questions, 12 polls, envelopes, run record and incident file |
-| [resampled/](resampled/) | 12 resampled polls over the pilot questions |
+| [recorded_poll.json](recorded_poll.json) | Village library Sunday-opening poll with `100` recorded responses (`50` valid, `50` abstained) |
+| [pilot_poll.json](pilot_poll.json) and [full_poll.json](full_poll.json) | Single-question polls with `10` and `8` recorded juror responses |
+| [constructed-pool.json](constructed-pool.json) | Compact five-response poll exercising pooled plurality rules |
+| [prices.json](prices.json), [pilot-prices.json](pilot-prices.json), [full-prices.json](full-prices.json) | Flat per-response decimal price tables for `grandjury cost` |
+| [pilot/](pilot/), [full/](full/), [wave/](wave/), [resampled/](resampled/) | Sequential `poll-01.json`, `poll-02.json`, ... set directories (`12`, `40`, `12`, and `12` polls) with questions and run records |
 
-A set directory holds `poll-01.json`, `poll-02.json` and on in question order. [FORMATS.md](../FORMATS.md) states the rules every input follows.
-
-## Golden outputs
+## Golden output mapping
 
 | Golden file | Command |
 | --- | --- |
@@ -66,12 +40,4 @@ A set directory holds `poll-01.json`, `poll-02.json` and on in question order. [
 | [full-agreement-golden.txt](full-agreement-golden.txt) | `grandjury agreement examples/full/poll-*.json` |
 | [wave-comparison-golden.txt](wave-comparison-golden.txt) | `grandjury compare examples/pilot examples/wave` |
 
-The seventeen set readings take label and directory pairs, and each golden is that command over the three recorded sets in the order pilot, full, wave. So `census-golden.txt` is the output of the following command.
-
-```sh
-grandjury census pilot examples/pilot full examples/full wave examples/wave
-```
-
-The same form gives `accord`, `aggregate`, `answers`, `bench`, `canvass`, `census`, `dissent`, `ledger`, `margin`, `minority`, `muster`, `pairs`, `pool`, `roll`, `shares`, `standing` and `swing`, each in its own `<command>-golden.txt`.
-
-The [guide](../docs/GUIDE.md) walks through what each command reads, and `grandjury --help` lists them all.
+The seventeen multi-set readings (`accord`, `aggregate`, `answers`, `bench`, `canvass`, `census`, `dissent`, `ledger`, `margin`, `minority`, `muster`, `pairs`, `pool`, `roll`, `shares`, `standing`, and `swing`) each produce `<command>-golden.txt` when invoked with `pilot examples/pilot full examples/full wave examples/wave`. See [FORMATS.md](../FORMATS.md) for the normative version 1 schemas.

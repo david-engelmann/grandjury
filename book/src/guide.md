@@ -4,21 +4,25 @@ Grandjury is a Rust library and command line tool that aggregates recorded answe
 
 ## Installation
 
-### Build from source
+### Install or build from source (works today on Rust `1.88.0` or newer)
 
-Building from a clone is the install path that works today. `grandjury` uses `slice::as_chunks` from the Rust standard library (`rust/src/cli.rs`) and requires **Rust `1.88.0` or newer** (CI runs on `1.91.1`).
+Install directly from GitHub with Cargo, or clone the repository to run the bundled fixtures, golden verifier, and Rust library quickstart.
+
+```sh
+cargo install --git https://github.com/david-engelmann/grandjury --bin grandjury --locked
+```
 
 ```sh
 git clone https://github.com/david-engelmann/grandjury.git
 cd grandjury
 cargo install --path . --bin grandjury --locked
+cargo run --quiet --example quickstart
+bash examples/verify.sh
 ```
 
-By default this puts `grandjury` in `~/.cargo/bin` (or `$CARGO_HOME/bin`, or the `bin` folder under the `--root` or `CARGO_INSTALL_ROOT` directory when one is set). To try it without installing, run `cargo build --release` and call `./target/release/grandjury` from the clone.
+### Prebuilt binary and Cargo Binstall (`v0.2.0` release channel)
 
-### Prebuilt binary and Cargo Binstall (after the v0.2.0 release and publish)
-
-The installer script and the `cargo binstall` metadata both fetch release archives. The only published release so far is `v0.1.0`, which carries no binary archives, and the `grandjury` package is not on crates.io yet. The installer starts working once `v0.2.0` is released with its archives, and `cargo binstall grandjury` once that release is out and the package is also published to crates.io, since Binstall reads the package metadata from the registry.
+By default `cargo install` places the binary in `~/.cargo/bin` (or `$CARGO_HOME/bin`, or `<DIR>/bin` when `--root` or `CARGO_INSTALL_ROOT` is set). The `install.sh` script activates once the `v0.2.0` GitHub Release is published with its binary archives, and `cargo binstall` activates once `v0.2.0` is released and published to crates.io.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/david-engelmann/grandjury/main/install.sh | sh

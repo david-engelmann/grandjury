@@ -5,7 +5,7 @@ edition = "2021"
 description = "Grandjury is a Rust library and command line tool that aggregates recorded answers to a question and prints readings over them."
 license = "MIT"
 repository = "https://github.com/david-engelmann/grandjury"
-homepage = "https://github.com/david-engelmann/grandjury"
+homepage = "https://david-engelmann.github.io/grandjury/"
 documentation = "https://docs.rs/grandjury"
 readme = "README.md"
 keywords = ["cli", "consensus", "voting", "evaluation", "llm"]
@@ -44,6 +44,10 @@ path = "rust/src/main.rs"
 [[bin]]
 name = "codepoint_scan"
 path = "rust/src/bin/codepoint_scan.rs"
+
+[[example]]
+name = "quickstart"
+path = "rust/examples/quickstart.rs"
 
 # The integration tests live beside the library under rust/tests, so
 # each one is named here with its path rather than discovered from a

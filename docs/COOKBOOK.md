@@ -266,7 +266,15 @@ finish, actual usage 18400 against a last projection of 779294.117647, inside th
 
 ## Reusable GitHub Action (`action.yml`)
 
-`grandjury` ships a root composite `action.yml` so any workflow can install `grandjury` onto `PATH` and run a check or reading in two lines of YAML.
+`grandjury` ships a root composite `action.yml` so any workflow can install `grandjury` onto `PATH` and run a check or reading in two lines of YAML. Use `@main` (or a full commit SHA when fixed pinning is required) with `version` set to `source` on a runner with `rustc` and `cargo` on `PATH` today, or pin `@v0.2.0` once the prebuilt release tag is cut.
+
+```yaml
+- uses: david-engelmann/grandjury@main
+  with:
+    version: source
+    command: tally
+    target-path: examples/recorded_poll.json
+```
 
 ```yaml
 - uses: david-engelmann/grandjury@main
