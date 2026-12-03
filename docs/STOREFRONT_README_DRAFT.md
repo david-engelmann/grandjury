@@ -26,6 +26,7 @@ stay closed on Sundays, 0, 0.0%
 
 <p align="center">
   <a href="THESIS.md">Thesis</a> ·
+  <a href="EXPLAINER.md">Explainer</a> ·
   <a href="README.md">Docs</a> ·
   <a href="GUIDE.md">Guide</a> ·
   <a href="COOKBOOK.md">Cookbook</a> ·
@@ -55,7 +56,14 @@ stay closed on Sundays, 0, 0.0%
 
 ## Install
 
-A Rust toolchain (`1.88.0` or newer) is the only prerequisite, and the crate builds on edition 2021. The suite stands tested at Rust 1.91.1, the toolchain the CI file pins.
+Install a prebuilt `v0.2.0` release binary on Linux or macOS with `SHA256SUMS` verification, or build from source on Rust `1.88.0` or newer.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/david-engelmann/grandjury/main/install.sh | sh -s -- --version v0.2.0
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+A Rust toolchain is the only prerequisite when building from source, and the crate builds on edition 2021. The suite stands tested at Rust 1.91.1, the toolchain the CI file pins.
 
 ```sh
 cargo install --git https://github.com/david-engelmann/grandjury --bin grandjury --locked
@@ -67,12 +75,7 @@ cd grandjury
 cargo install --path . --bin grandjury --locked
 ```
 
-Prebuilt release binaries on Linux and macOS (`install.sh` with SHA-256 verification) and `cargo binstall` activate when the `v0.2.0` GitHub Release is tagged.
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/david-engelmann/grandjury/main/install.sh | sh
-export PATH="$HOME/.local/bin:$PATH"
-```
+`cargo binstall` activates once `v0.2.0` is also published to crates.io.
 
 ```sh
 cargo binstall grandjury
@@ -80,7 +83,7 @@ cargo binstall grandjury
 
 ## Quickstart
 
-Run the tally command over the recorded poll example from the root of the clone, execute the self-contained Rust library example, and verify all 25 golden outputs.
+Run the tally command over the recorded poll example from the root of the clone, exercise the typed Rust API in memory, and verify all 25 golden outputs.
 
 ```sh
 grandjury tally examples/recorded_poll.json
@@ -99,7 +102,7 @@ stay closed on Sundays, 0, 0.0%
 ```
 
 <p align="center">
-  <img alt="grandjury tallying votes, computing six-decimal API cost, and comparing per-model agreement" src="media/money-shot.gif" width="840">
+  <img alt="grandjury tallying recorded ballots, computing jury agreement, and pricing poll responses" src="media/money-shot.gif" width="840">
 </p>
 
 The animation is a recorded session of real `grandjury` runs over the files under `examples/`. [docs/DEMO.md](DEMO.md) shows how to record it again.
@@ -108,33 +111,34 @@ The animation is a recorded session of real `grandjury` runs over the files unde
 
 | Grandjury does | Grandjury does not |
 | --- | --- |
-| Aggregate discrete-choice juror responses into `valid`, `spoiled`, and `abstained` buckets (`tally`, `stadium`) | Map open-ended branching questions that lack enumerated choices (that belongs to `myriad`) |
-| Compute exact reduced fractions (`p/q`), half-up percentages, and flat six-decimal API spend (`cost`) without float drift | Grade answers against a ground-truth answer key or run code suites (that belongs to `deadheat`) |
-| Track plurality stability, dissenters, swing courses, and inter-set accord across multi-wave directories (`17` campaign commands) | Make live network calls during any of its twenty-two offline reading commands |
-| Refuse any malformed poll or price table whole with structured defect lines before printing a report | Mutate any recorded poll, envelope, or price table on disk |
+| Aggregate recorded ballots across single polls, two-wave pairs, and labeled poll-set campaigns | Explore open-ended branching questions that do not yet have offered options (`myriad`) |
+| Separate `valid`, `abstained` (confidence below `0.5`), and `spoiled` responses explicitly | Call model APIs over the network or sample new answers from any of its twenty-two commands |
+| Compute exact `BigRational` vote shares, margins, accord, and flat per-response decimal costs | Hide abstentions inside percentages or extrapolate costs for unpriced model routes |
+| Refuse any malformed poll or price table whole while naming every reachable defect | Mutate any recorded poll, envelope, or price table on disk |
 
-### Related Spectacle tools
+### Related tools
 
-Grandjury is the multi-model consensus, abstention, and dissent engine in the five-tool Spectacle Line. Read [docs/THESIS.md](THESIS.md) for why calibrated abstention and dissent tracking prevent false single-model confidence.
+Grandjury is the structured multi-model ballot aggregator in the five-tool Spectacle Line. Read [docs/THESIS.md](THESIS.md) for how deterministic voting composes with the rest of the suite.
 
 | Tool | Role in the Spectacle Line |
 | --- | --- |
-| [myriad](https://github.com/david-engelmann/myriad) | Maps branching open-ended investigations and `dibs` worker claims before discrete options exist |
-| [stickler](https://github.com/david-engelmann/stickler) | Checks unified diffs against six built-in Python rules and arbitrates multi-route borderline verdicts |
+| [myriad](https://github.com/david-engelmann/myriad) | Maps branching open-ended investigations and `dibs` worker claims without ever declaring a winner |
 | [deadheat](https://github.com/david-engelmann/deadheat) | Races two competing attempts at one task under an objective pass/fail verification suite |
+| [stickler](https://github.com/david-engelmann/stickler) | Checks unified diffs against six built-in Python rules and arbitrates multi-route borderline verdicts |
 | [paceghost](https://github.com/david-engelmann/paceghost) | Projects mid-run token burn against standing ghosts and scores multi-day pace progressions |
 
-### Documentation and examples
+### Documentation
 
 The full searchable handbook is published at [david-engelmann.github.io/grandjury](https://david-engelmann.github.io/grandjury/).
 
 | Document | What it covers |
 | --- | --- |
-| [docs/THESIS.md](THESIS.md) | Why epistemic abstention, dissent tracking, and exact rational tallies beat naive majority voting |
+| [docs/THESIS.md](THESIS.md) | Why explicit abstention accounting and per-model plurality tracking beat hidden judge prompts |
+| [docs/EXPLAINER.md](EXPLAINER.md) | The problem, the mechanism, and six reproducible results with captured output |
 | [docs/README.md](README.md) | The documentation map and design guarantees |
-| [docs/GUIDE.md](GUIDE.md) | Installation, 60-second walkthrough, and output format guide |
+| [docs/GUIDE.md](GUIDE.md) | Installation, 60-second walkthrough, and the 22-command matrix |
 | [docs/COOKBOOK.md](COOKBOOK.md) | Five-tool Spectacle pipeline and the reusable GitHub Action |
-| [docs/ARCHITECTURE.md](ARCHITECTURE.md) | Four-stage pipeline, exact `BigInt` / `BigRational` arithmetic, and module map |
+| [docs/ARCHITECTURE.md](ARCHITECTURE.md) | Four-stage pipeline, exact rational math, and input fencing |
 | [docs/COMPARISON.md](COMPARISON.md) | Spectacle Line 5-tool boundary matrix (`135` commands total) |
 | [docs/PERFORMANCE.md](PERFORMANCE.md) | Measured `928 KiB` release binary and `95,877` ballots/s throughput |
 | [docs/DEMO.md](DEMO.md) | How the terminal demo is recorded and rendered |
@@ -1105,13 +1109,6 @@ Seeded in October 2026. Setup has landed and Rounds 1 to 33 have closed, with al
 ## Programme status
 
 - Closed perfection rounds, 33 of 100. A round counts only when a full cycle of work, audit, review, red team, and approval has closed. Seeding and setup are not rounds.
-
-- The Rust port has landed. It carries the same behavior as the Python package it replaces, checked against the same goldens, and the Python tree stands removed from the repo.
-- Local gate, cargo test, cargo clippy --all-targets -- -D warnings, and cargo fmt --check, and the codepoint scan, cargo run --bin codepoint_scan, standing tested on Linux. CI runs the same commands.
-
-<details>
-<summary>Verification and round closure ledger (Rounds 1 to 33)</summary>
-
 - Contract, SETUP-1 to SETUP-4 and GJ-1 to GJ-4 met. GJ-1 to GJ-4 stand in full form in CONTRACT.md with the Round 1 repair amendments, and Round 1 closed on the merged slice 2 after three reviews, a repair pass, and an approving re-review.
 - Contract, GJ-5 and GJ-6 met. They stand in full form in CONTRACT.md with the Round 2 repair amendments, and Round 2 closed on the merged slice 3 after three reviews, two repair passes, and two re-reviews, the second approving with no findings.
 - Contract, GJ-7 and GJ-8 met. They stand in full form in CONTRACT.md with the Round 3 repair amendments, and Round 3 closed on the merged slice 4 after three reviews, a repair pass, and an approving re-review.
@@ -1156,6 +1153,7 @@ Seeded in October 2026. Setup has landed and Rounds 1 to 33 have closed, with al
 - Slice 26 has landed. It carries the polls module consolidation, the folded reading standing as the checked reading's Ok arm and the defect mapping standing in one helper the two file loaders share, and the directory misreport execution, and the repair amendment FIX-GJ-29 restating the second sentence of GJ-49 without its redundant word, and the anchoring cure at the contract carrying pins, adding no reading and no command.
 - Slice 25 has landed. It carries the decode refusal at the loader seats, the two failures of the loaders' text reading parted so that a file whose bytes are not valid UTF-8 draws its own defect at the poll loader and at the price table loader, under the repair amendment FIX-GJ-24, and the execution of the empty section drop against the shares reading, adding no reading and no command.
 - Slice 24 has landed. It carries the shares reading over the three recorded poll sets, the pilot and the full poll and the second wave read together set by set, stating for every set each question it asks and the share of the question's valid responses the set holds at it, with its command and its golden.
+- The Rust port has landed. It carries the same behavior as the Python package it replaces, checked against the same goldens, and the Python tree stands removed from the repo.
 - Slice 20 has landed. It carries the standing reading over the three recorded poll sets, the pilot and the full poll and the second wave read together set by set, stating for every set the standing of the set over the whole record, the questions it asked and at how many of them it held a plurality and at how many its top counts tied and at how many it held no valid response and at how many its plurality was the accord of the question and at how many it was the pooled plurality of the question, with its command and its golden.
 - Slice 21 has landed. It carries the answers reading over the three recorded poll sets, the pilot and the full poll and the second wave read together answer by answer, stating for every answer each question at which it was offered, the count of parts holding it at that question and of those the counts standing in accord and with the pool, and the standing of the answer over the record, with its command and its golden.
 - Slice 22 has landed. It carries the pairing reading over the three recorded poll sets, the pilot and the full poll and the second wave read together set pair by set pair, stating for every pair of sets each question the pair shares, the part of each set at the question in the form of the accord and the pairing of the pair at the question, and the standing of the pair over the record, with its command and its golden.
@@ -1178,8 +1176,7 @@ Seeded in October 2026. Setup has landed and Rounds 1 to 33 have closed, with al
 - Slice 4 has landed. It carries the full live poll over both decision model routes, forty synthetic questions with five seats per question per model and the raw envelopes and the run record under examples, and the agreement reading over the recorded responses with its command and its golden.
 - Slice 3 has landed. It carries the juror seat readers over the two decision model routes, the abstained response kind through the tally, the stadium, and the cost counter, and the recorded pilot over both models, twelve synthetic questions with five seats per question per model and the raw envelopes and the run record under examples.
 - Slice 2 has landed. It carries the recorded poll loader that names every malformed field, the tally computed from the responses themselves with spoiled responses counted apart, the stadium view with its histogram and wall of reasons, and the cost counter pricing recorded responses from a stated price table, with the tally, stadium, and cost commands, one synthetic example poll of 124 recorded responses and its golden renderings under examples.
-
-</details>
+- Local gate, cargo test, cargo clippy --all-targets -- -D warnings, and cargo fmt --check, and the codepoint scan, cargo run --bin codepoint_scan, standing tested on Linux. CI runs the same commands.
 
 ## License
 
