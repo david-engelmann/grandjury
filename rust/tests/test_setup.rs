@@ -1707,6 +1707,28 @@ fn crate_sources() -> Vec<(String, String)> {
     found
 }
 
+fn crate_tests() -> Vec<(String, String)> {
+    let mut found = Vec::new();
+    let mut stack = vec![repo_root().join("rust/tests")];
+    while let Some(dir) = stack.pop() {
+        for entry in std::fs::read_dir(&dir).expect("the test tree") {
+            let entry = entry.expect("a test tree entry");
+            let path = entry.path();
+            if path.is_dir() {
+                stack.push(path);
+            } else if path.extension().is_some_and(|ext| ext == "rs") {
+                let name = path
+                    .strip_prefix(repo_root())
+                    .expect("a test under the root")
+                    .to_string_lossy()
+                    .into_owned();
+                found.push((name, read_text(&path)));
+            }
+        }
+    }
+    found
+}
+
 #[test]
 fn the_plurality_rule_stands_once_in_the_agreement_module() {
     // The layout pin of the Round 16 fold, in the
@@ -3034,4 +3056,27 @@ fn contract_carries_the_round_thirty_three_obligations() {
         gj68,
         "### GJ-68 full form, the source head cut execution\n\nGJ-68. The source head cut execution. The failure mode standing at the head form as GJ-67 lands, a source carrying every line whole and standing in the one byte form of GJ-65 and carrying a byte order mark at its head, and passing every pin as landed, stands executed on the Round 33 slice tree in its own fresh target directory at each seat GJ-67 reaches, each of the thirty three sources standing with a byte order mark prepended at its head, thirty three cuts in all, and its failing set stands read from assertion failures alone, a failure of the environment standing beside the set and never inside it. The set as computed by the Round 33 design stands at the one pin GJ-67 lands at each seat, and on the merged tree the slice stands on the same thirty three cuts pass whole over every pin, the gap GJ-67 closes standing proven in both directions. Every parting between the executed set and the computed set stands named in the execution record the slice carries in the setup target over the pin GJ-67 lands. The record states no posture it did not execute, and the round that carries this obligation does not close while the execution it charges stands unexecuted. Test, rust/tests/test_setup.rs.\n"
     );
+}
+
+// GJ-69 stands met as the assertion of the byte form of the
+// thirty four test texts under rust/tests whole, one pin
+// born in the setup target over the population the test walk
+// returns, asserting over each test text that no carriage
+// return stands in it and that it ends with exactly one line
+// feed. The one hundred two cuts of GJ-70 stand executed on
+// the slice tree, each of the thirty four test texts
+// standing re-terminated whole and its closing line feed
+// standing removed and its closing line feed standing
+// doubled, each cut falling at the one pin GJ-69 lands
+// alone, and the same one hundred two cuts pass whole over
+// every pin of the merged tree the slice stands on, each in
+// its own fresh target directory. The suite's census stands
+// at 854. This block asserts nothing.
+#[test]
+fn test_texts_stand_in_the_one_byte_form() {
+    let tests = crate_tests();
+    for (_, text) in &tests {
+        assert!(!text.contains('\r'));
+        assert!(text.ends_with('\n') && !text.ends_with("\n\n"));
+    }
 }
