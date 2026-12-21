@@ -1689,6 +1689,10 @@ fn the_binary_surface_glob_import_stands_gated_to_linux() {
     assert_eq!(lines[import_at - 1], "#[cfg(target_os = \"linux\")]");
 }
 
+fn walk_name(relative: &std::path::Path) -> String {
+    relative.to_string_lossy().replace('\\', "/")
+}
+
 fn crate_sources() -> Vec<(String, String)> {
     let mut found = Vec::new();
     let mut stack = vec![repo_root().join("rust/src")];
@@ -1699,11 +1703,10 @@ fn crate_sources() -> Vec<(String, String)> {
             if path.is_dir() {
                 stack.push(path);
             } else if path.extension().is_some_and(|ext| ext == "rs") {
-                let name = path
-                    .strip_prefix(repo_root())
-                    .expect("a source under the root")
-                    .to_string_lossy()
-                    .into_owned();
+                let name = walk_name(
+                    path.strip_prefix(repo_root())
+                        .expect("a source under the root"),
+                );
                 found.push((name, read_text(&path)));
             }
         }
@@ -1721,11 +1724,10 @@ fn crate_tests() -> Vec<(String, String)> {
             if path.is_dir() {
                 stack.push(path);
             } else if path.extension().is_some_and(|ext| ext == "rs") {
-                let name = path
-                    .strip_prefix(repo_root())
-                    .expect("a test under the root")
-                    .to_string_lossy()
-                    .into_owned();
+                let name = walk_name(
+                    path.strip_prefix(repo_root())
+                        .expect("a test under the root"),
+                );
                 found.push((name, read_text(&path)));
             }
         }
@@ -3129,4 +3131,66 @@ fn contract_carries_the_round_thirty_four_obligations() {
         gj70,
         "### GJ-70 full form, the test byte cut execution\n\nGJ-70. The test byte cut execution. The failure mode standing at the byte form as GJ-69 lands, a test text carrying every line whole with its line endings re-terminated or its closing line feed removed or doubled, and passing every pin as landed, stands executed on the Round 34 slice tree in its own fresh target directory at each seat GJ-69 reaches, each of the thirty four test texts standing re-terminated whole and its closing line feed standing removed and its closing line feed standing doubled, one hundred two cuts in all, and its failing set stands read from assertion failures alone, a failure of the environment standing beside the set and never inside it. The set as computed by the Round 34 design stands at the one pin GJ-69 lands at each seat, and on the merged tree the slice stands on the same one hundred two cuts pass whole over every pin, the gap GJ-69 closes standing proven in both directions. Every parting between the executed set and the computed set stands named in the execution record the slice carries in the setup target over the pin GJ-69 lands. The record states no posture it did not execute, and the round that carries this obligation does not close while the execution it charges stands unexecuted. Test, rust/tests/test_setup.rs.\n"
     );
+}
+
+// GJ-71 stands met as the assertion of the head form of the
+// thirty four test texts under rust/tests whole, one pin
+// born in the setup target over the population the test walk
+// returns, asserting over each test text that no byte order
+// mark stands at its head. The thirty four cuts of GJ-72
+// stand executed on the slice tree, each of the thirty four
+// test texts standing with a byte order mark prepended at
+// its head, each cut falling at the one pin GJ-71 lands
+// alone, and the same thirty four cuts pass whole over every
+// pin of the merged tree the slice stands on, each in its
+// own fresh target directory. The suite's census stands at
+// 858. This block asserts nothing.
+#[test]
+fn test_texts_carry_no_byte_order_mark() {
+    let tests = crate_tests();
+    for (_, text) in &tests {
+        assert!(!text.starts_with('\u{feff}'));
+    }
+}
+
+// FIX-GJ-33 stands met as the restatement of the name
+// computation of the two walk helpers of the setup target in
+// the forward form, the one named helper rendering the
+// relative path by the lossy conversion and replacing every
+// backslash standing in the rendering with a forward slash,
+// both walks returning the same names and the same texts on
+// the hosts the gates run as they returned as landed,
+// executed whole over both populations at the design of this
+// amendment, and one pin born in the setup target asserts
+// the computation at its own surface and over both walks as
+// landed, so a restatement that dropped the replacement
+// falls at that pin on the hosts the gates run though every
+// consumer of the walks stands green there. The suite's
+// census stands at 858. This block asserts nothing.
+#[test]
+fn walk_names_stand_in_the_forward_form() {
+    assert_eq!(
+        walk_name(std::path::Path::new("rust/src/agreement.rs")),
+        "rust/src/agreement.rs"
+    );
+    assert_eq!(
+        walk_name(std::path::Path::new("rust\\src\\agreement.rs")),
+        "rust/src/agreement.rs"
+    );
+    assert_eq!(
+        walk_name(std::path::Path::new("rust/tests/shared/mod.rs")),
+        "rust/tests/shared/mod.rs"
+    );
+    assert_eq!(
+        walk_name(std::path::Path::new("rust\\tests\\shared\\mod.rs")),
+        "rust/tests/shared/mod.rs"
+    );
+    for (name, _) in crate_sources() {
+        assert!(!name.contains('\\'));
+        assert!(name.starts_with("rust/src/"), "{}", name);
+    }
+    for (name, _) in crate_tests() {
+        assert!(!name.contains('\\'));
+        assert!(name.starts_with("rust/tests/"), "{}", name);
+    }
 }
