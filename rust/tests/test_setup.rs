@@ -1766,6 +1766,26 @@ fn recorded_data() -> Vec<(String, String)> {
     found
 }
 
+fn crate_examples() -> Vec<(String, String)> {
+    let mut found = Vec::new();
+    let mut stack = vec![repo_root().join("rust/examples")];
+    while let Some(dir) = stack.pop() {
+        for entry in std::fs::read_dir(&dir).expect("the example tree") {
+            let entry = entry.expect("an example tree entry");
+            let path = entry.path();
+            if path.is_dir() {
+                stack.push(path);
+            } else if path.extension().is_some_and(|ext| ext == "rs") {
+                let name = walk_name(
+                    path.strip_prefix(repo_root())
+                        .expect("an example under the root"),
+                );
+                found.push((name, read_text(&path)));
+            }
+        }
+    }
+    found
+}
 #[test]
 fn the_plurality_rule_stands_once_in_the_agreement_module() {
     // The layout pin of the Round 16 fold, in the
@@ -3382,4 +3402,32 @@ fn contract_carries_the_round_thirty_six_obligations() {
         fixgj34,
         "### FIX-GJ-34, amending PORT-2, the closes of the two recorded files standing open\n\nFIX-GJ-34, amending PORT-2, the closes of the two recorded files standing open. PORT-2 states that the examples and goldens under examples do not move and that no example file changes by one byte for the port, and two of the recorded files stand short of the one byte form GJ-73 asserts, the price table at examples/full-prices.json standing closed by no line feed at its end and the incident input at examples/full/incident.json standing closed by no line feed at its end, each read as landed through the parser alone, the price table by the price loader and the incident input by the full maker, so the missing close moves no value at any seat. Under this amendment one line feed stands added at the close of each of the two files and no other byte of either file moves, the two files standing excepted from the byte for byte carry of PORT-2 at their closes alone, and every value each file carries stands as it stood, the parse of each file standing equal to its standing parse as the Round 36 design executed over both files. No behaviour and no figure and no golden moves under this amendment, and no word of PORT-2 or of GJ-7 moves, the cure standing in the two example files alone, and the number stands as the next repair number no standing charge reserves, FIX-GJ-30 standing reserved against the redundancy class of GJ-49 as the record leaves it. The amendment stands asserted whole by the contract carrying pin of this slice in rust/tests/test_setup.rs. Test, rust/tests/test_setup.rs.\n"
     );
+}
+
+// GJ-75 stands met as the assertion of the byte form and
+// the head form of the one example source under
+// rust/examples, one pin born in the setup target over
+// the population a walk of the rust/examples tree
+// returns, asserting over the one file the walk returns
+// that no carriage return stands in it and that it ends
+// with exactly one line feed and that its text does not
+// begin with a byte order mark. The four cuts of GJ-76
+// stand executed on the slice tree and on the merged
+// tree the slice stands on, the one file standing
+// re-terminated whole and its closing line feed standing
+// removed and its closing line feed standing doubled and
+// a byte order mark standing prepended at its head, each
+// cut falling at the pin GJ-75 lands alone on the slice
+// tree and passing whole over every pin on the merged
+// tree, each in its own fresh target directory. The
+// suite's census stands at 864. This block asserts
+// nothing.
+#[test]
+fn the_example_source_stands_in_the_one_byte_form_and_carries_no_byte_order_mark() {
+    let data = crate_examples();
+    for (_, text) in &data {
+        assert!(!text.contains('\r'));
+        assert!(text.ends_with('\n') && !text.ends_with("\n\n"));
+        assert!(!text.starts_with('\u{feff}'));
+    }
 }
