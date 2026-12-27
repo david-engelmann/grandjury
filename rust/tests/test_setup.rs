@@ -1739,6 +1739,30 @@ fn crate_tests() -> Vec<(String, String)> {
     found
 }
 
+fn recorded_data() -> Vec<(String, String)> {
+    let mut found = Vec::new();
+    let mut stack = vec![repo_root().join("examples")];
+    while let Some(dir) = stack.pop() {
+        for entry in std::fs::read_dir(&dir).expect("the examples tree") {
+            let entry = entry.expect("an examples tree entry");
+            let path = entry.path();
+            if path.is_dir() {
+                stack.push(path);
+            } else if path
+                .extension()
+                .is_some_and(|ext| ext == "json" || ext == "txt")
+            {
+                let name = walk_name(
+                    path.strip_prefix(repo_root())
+                        .expect("a recorded file under the root"),
+                );
+                found.push((name, read_text(&path)));
+            }
+        }
+    }
+    found
+}
+
 #[test]
 fn the_plurality_rule_stands_once_in_the_agreement_module() {
     // The layout pin of the Round 16 fold, in the
@@ -3260,4 +3284,32 @@ fn contract_carries_the_round_thirty_five_obligations() {
         fixgj33,
         "### FIX-GJ-33, amending GJ-65 and GJ-69, the walk names in the forward form\n\nFIX-GJ-33, amending GJ-65 and GJ-69, the walk names in the forward form. The two walk helpers of the setup target, the sources walk the pins of GJ-65 and GJ-67 read and the test walk the pin of GJ-69 reads, return each text under the name the relative path's string form carries, the path standing rendered whole by the lossy conversion, and that rendering carries the separator of the host the suite runs on, the forward slash standing on the hosts the gates run and the backslash standing on a Windows host under the standard library's documented rendering of a path's string form. One pin reads a name the walk returns against a name standing in the forward form, the plurality pin of the Round 16 fold asserting the defining set of the plurality rule standing at the agreement module alone under the name rust/src/agreement.rs, so on a Windows host that pin falls on the separator's form alone with every text standing whole, a fall for no reason any sentence of this contract states, no sentence standing to limit the suite to one host's separator, and the hosted Windows leg standing shaped away from the integration targets, its test step running the library and the binaries and the examples and never the setup target, so the fall stands unexecuted in every hosted record, the flag standing raised in the wave 6 landing notice of the fleet coordination record against the sources walk by name. Under this amendment the name computation of both helpers stands restated in one named helper of the setup target, which renders the relative path by the lossy conversion and replaces every backslash standing in the rendering with a forward slash, the restatement the notice names for the sources walk, taken at both walks for the one construction they share, and the names the walks return stand in the one forward form on every host, no standing name moving on the hosts the gates run, the two walks returning the same names and the same texts there as they returned as landed, executed whole over both populations at the design of this amendment. One pin in rust/tests/test_setup.rs, born in this slice, asserts the name computation at its own surface, in the posture FIX-GJ-32 states for a repair whose consumers cannot part its two forms, asserting over the named helper that a relative path standing in the forward form renders as itself and that the same path standing in the backslash form renders in the forward form, at a source name and at a test name standing at the shared module's depth, and asserting over both walks as landed that no name they return carries a backslash and that every name stands under its tree's root in the forward form, so a restatement that dropped the replacement falls at that pin on the hosts the gates run though every consumer of the walks stands green there, the pin's backslash seats exercising the computation over the string the Windows rendering yields, the rendering itself standing documented and unexecuted on those hosts. No behaviour and no figure and no golden moves under this amendment, and no word of GJ-65 or GJ-67 or GJ-69 moves, the cure standing test only in the setup target, and the number stands as the next repair number no standing charge reserves, FIX-GJ-30 standing reserved against the redundancy class of GJ-49 as the record leaves it. The amendment stands asserted whole by the contract carrying pin of this slice in rust/tests/test_setup.rs. Test, rust/tests/test_setup.rs.\n"
     );
+}
+
+// GJ-73 stands met as the assertion of the byte form of
+// the recorded data under examples whole, one pin born
+// in the setup target over the population a walk of the
+// examples tree returns, asserting over each recorded
+// file that no carriage return stands in it and that it
+// ends with exactly one line feed. The twenty eight cuts
+// of GJ-74 stand executed on the slice tree and on the
+// merged tree the slice stands on, the cuts standing
+// shaped by the classes of the population, the parsed
+// class and the makers' class standing cut together at
+// each of the three shapes and the shares golden and the
+// accord golden standing cut at their own seats at each
+// of the three shapes and the two files of the resample
+// pair standing cut alone at the re-termination, each
+// cut falling at the pin GJ-73 lands with the companions
+// its class names on the slice tree and at the
+// companions alone or passing whole on the merged tree,
+// each in its own fresh target directory. The suite's
+// census stands at 861. This block asserts nothing.
+#[test]
+fn recorded_data_stands_in_the_one_byte_form() {
+    let data = recorded_data();
+    for (_, text) in &data {
+        assert!(!text.contains('\r'));
+        assert!(text.ends_with('\n') && !text.ends_with("\n\n"));
+    }
 }
