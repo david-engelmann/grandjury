@@ -173,10 +173,11 @@ fn readme_reports_the_round_three_status() {
     // Round 33 slice for the same consequence, and altered
     // again at the Round 34 slice for the same consequence,
     // and altered again at the Round 35 slice for the same
-    // consequence, and restored in part at the Round 27
-    // closure, the slice of Round 27 passing to has landed
-    // while the slices of the four later rounds stand in
-    // review still, and restored in part at the Round 28
+    // consequence, and altered again at the Round 36 slice
+    // for the same consequence, and restored in part at the
+    // Round 27 closure, the slice of Round 27 passing to has
+    // landed while the slices of the four later rounds stand
+    // in review still, and restored in part at the Round 28
     // closure, the slice of Round 28 passing to has landed
     // while the slices of the three later rounds stand in
     // review still, and restored in part at the Round 29
@@ -199,13 +200,13 @@ fn readme_reports_the_round_three_status() {
     // still, and restored in part at the Round 35 closure,
     // the slice of Round 35 passing to has landed, no slice
     // standing in review still. This pin counts the slices
-    // standing in review across the whole README. No slice
-    // stands in review, every slice line standing at has
-    // landed, so the count stands at zero, no closure
-    // standing open under any rule. The round pins below
-    // hold the standing lines and the slice lines
-    // themselves.
-    assert_eq!(text.matches("built and in review").count(), 0);
+    // standing in review across the whole README. One slice
+    // stands in review, the slice of Round 36 standing at
+    // built and in review, every other slice line standing
+    // at has landed, so the count stands at one, one closure
+    // standing open under GJ-74. The round pins below hold
+    // the standing lines and the slice lines themselves.
+    assert_eq!(text.matches("built and in review").count(), 1);
 }
 
 #[test]
@@ -1739,6 +1740,30 @@ fn crate_tests() -> Vec<(String, String)> {
     found
 }
 
+fn recorded_data() -> Vec<(String, String)> {
+    let mut found = Vec::new();
+    let mut stack = vec![repo_root().join("examples")];
+    while let Some(dir) = stack.pop() {
+        for entry in std::fs::read_dir(&dir).expect("the examples tree") {
+            let entry = entry.expect("an examples tree entry");
+            let path = entry.path();
+            if path.is_dir() {
+                stack.push(path);
+            } else if path
+                .extension()
+                .is_some_and(|ext| ext == "json" || ext == "txt")
+            {
+                let name = walk_name(
+                    path.strip_prefix(repo_root())
+                        .expect("a recorded file under the root"),
+                );
+                found.push((name, read_text(&path)));
+            }
+        }
+    }
+    found
+}
+
 #[test]
 fn the_plurality_rule_stands_once_in_the_agreement_module() {
     // The layout pin of the Round 16 fold, in the
@@ -3259,5 +3284,100 @@ fn contract_carries_the_round_thirty_five_obligations() {
     assert_eq!(
         fixgj33,
         "### FIX-GJ-33, amending GJ-65 and GJ-69, the walk names in the forward form\n\nFIX-GJ-33, amending GJ-65 and GJ-69, the walk names in the forward form. The two walk helpers of the setup target, the sources walk the pins of GJ-65 and GJ-67 read and the test walk the pin of GJ-69 reads, return each text under the name the relative path's string form carries, the path standing rendered whole by the lossy conversion, and that rendering carries the separator of the host the suite runs on, the forward slash standing on the hosts the gates run and the backslash standing on a Windows host under the standard library's documented rendering of a path's string form. One pin reads a name the walk returns against a name standing in the forward form, the plurality pin of the Round 16 fold asserting the defining set of the plurality rule standing at the agreement module alone under the name rust/src/agreement.rs, so on a Windows host that pin falls on the separator's form alone with every text standing whole, a fall for no reason any sentence of this contract states, no sentence standing to limit the suite to one host's separator, and the hosted Windows leg standing shaped away from the integration targets, its test step running the library and the binaries and the examples and never the setup target, so the fall stands unexecuted in every hosted record, the flag standing raised in the wave 6 landing notice of the fleet coordination record against the sources walk by name. Under this amendment the name computation of both helpers stands restated in one named helper of the setup target, which renders the relative path by the lossy conversion and replaces every backslash standing in the rendering with a forward slash, the restatement the notice names for the sources walk, taken at both walks for the one construction they share, and the names the walks return stand in the one forward form on every host, no standing name moving on the hosts the gates run, the two walks returning the same names and the same texts there as they returned as landed, executed whole over both populations at the design of this amendment. One pin in rust/tests/test_setup.rs, born in this slice, asserts the name computation at its own surface, in the posture FIX-GJ-32 states for a repair whose consumers cannot part its two forms, asserting over the named helper that a relative path standing in the forward form renders as itself and that the same path standing in the backslash form renders in the forward form, at a source name and at a test name standing at the shared module's depth, and asserting over both walks as landed that no name they return carries a backslash and that every name stands under its tree's root in the forward form, so a restatement that dropped the replacement falls at that pin on the hosts the gates run though every consumer of the walks stands green there, the pin's backslash seats exercising the computation over the string the Windows rendering yields, the rendering itself standing documented and unexecuted on those hosts. No behaviour and no figure and no golden moves under this amendment, and no word of GJ-65 or GJ-67 or GJ-69 moves, the cure standing test only in the setup target, and the number stands as the next repair number no standing charge reserves, FIX-GJ-30 standing reserved against the redundancy class of GJ-49 as the record leaves it. The amendment stands asserted whole by the contract carrying pin of this slice in rust/tests/test_setup.rs. Test, rust/tests/test_setup.rs.\n"
+    );
+}
+
+// GJ-73 stands met as the assertion of the byte form of
+// the recorded data under examples whole, one pin born
+// in the setup target over the population a walk of the
+// examples tree returns, asserting over each recorded
+// file that no carriage return stands in it and that it
+// ends with exactly one line feed. The twenty eight cuts
+// of GJ-74 stand executed on the slice tree and on the
+// merged tree the slice stands on, the cuts standing
+// shaped by the classes of the population, the parsed
+// class and the makers' class standing cut together at
+// each of the three shapes and the shares golden and the
+// accord golden standing cut at their own seats at each
+// of the three shapes and the two files of the resample
+// pair standing cut alone at the re-termination, each
+// cut falling at the pin GJ-73 lands with the companions
+// its class names on the slice tree and at the
+// companions alone or passing whole on the merged tree,
+// each in its own fresh target directory. The suite's
+// census stands at 861. This block asserts nothing.
+#[test]
+fn recorded_data_stands_in_the_one_byte_form() {
+    let data = recorded_data();
+    for (_, text) in &data {
+        assert!(!text.contains('\r'));
+        assert!(text.ends_with('\n') && !text.ends_with("\n\n"));
+    }
+}
+
+#[test]
+fn readme_reports_the_round_thirty_six_status() {
+    let text = root_text("README.md");
+    let lines = lines_of(&text);
+    let standing = "- Contract, GJ-73 met and GJ-74 not yet met and FIX-GJ-34 not yet met. They stand in full form in CONTRACT.md with the Round 36 repair amendment, GJ-73 standing as the assertion of the byte form of the recorded data under examples whole and GJ-74 as the recorded byte cut execution beside it and FIX-GJ-34 as the addition of one line feed at the close of each of the two recorded files whose close stands open, and Round 36 stands in review on slice 37, with the byte form standing asserted as charged, one pin born in the setup target over the population a walk of the examples tree returns, asserting over each recorded file that no carriage return stands in it and that it ends with exactly one line feed, the one form of that data no pin as landed asserts over the five hundred eighty nine recorded JSON files that stand read through the production parser alone, every such file standing proven by the execution of the Round 36 design to parse to the same value under each of the three byte cuts, and the recorded data standing in that form at six hundred eighty one of its six hundred eighty three files as landed with the two closes standing cured under FIX-GJ-34, and the recorded byte cut execution of GJ-74 standing executed whole as first executions at the build of the slice, the cuts standing shaped by the classes of the population, the parsed class and the makers' class standing cut together at each of the three shapes and the shares golden and the accord golden standing cut at their own seats at each of the three shapes and the two files of the resample pair standing cut alone at the re-termination, each cut falling at the pin GJ-73 lands with the companions its class names on the slice tree and at the companions alone or passing whole on the merged tree the slice stands on, each in its own fresh target directory, and the stopping rule of GJ-74 standing satisfied in its own words, and no closure standing open under any other rule, the count standing at zero with every earlier slice line standing at has landed, and FIX-GJ-30 standing free and unspent.";
+    assert!(lines.contains(&standing));
+    let slice_line = "- Slice 37 stands built and in review. It carries the assertion of the byte form of the recorded data under examples whole, one pin born in the setup target over the population a walk of the examples tree returns, each recorded file standing asserted at no carriage return standing in it and at exactly one line feed at its end, and one line feed standing added at the close of each of the two recorded files whose close stands open under the repair amendment FIX-GJ-34, and the recorded byte cut execution computed beside it at its fourteen seats on each tree, adding no reading and no command.";
+    assert!(lines.contains(&slice_line));
+    assert!(text.contains("Closed perfection rounds, 35 of 100"));
+}
+
+#[test]
+fn contract_carries_the_round_thirty_six_obligations() {
+    let text = root_text("CONTRACT.md");
+    let lines = lines_of(&text);
+    let gj73 = contract_section(
+        &text,
+        "### GJ-73 full form, the byte form of the recorded data asserted",
+    );
+    assert!(gj73.contains("GJ-73. The byte form of the recorded data asserted. The six hundred eighty three recorded files under examples, the questions and the polls and the envelopes and the goldens and the run records and the incident files and the price tables the earlier rounds record there, stand in one byte form, every line ending standing as a line feed alone with no carriage return standing in any of them, and each file standing closed by exactly one line feed at its end, and as landed that form stands asserted only where a comparison already reads the bytes whole, the makers' three file lists comparing seventy four of the files byte for byte with the recorded tree, sixty nine of them recorded JSON and five of them goldens, and nineteen more of the goldens standing compared whole against the readings they record at their golden pins, and no pin as landed asserting the endings or the close of the five hundred eighty nine recorded JSON files that stand read through the production parser alone, the JSON reading the loaders rest on admitting a carriage return standing between two tokens as whitespace and skipping the whitespace standing after the document's end, so a recorded JSON file of that class whose line endings stood re-terminated with carriage returns, or whose closing line feed stood removed or doubled, would parse to the same value at every seat that reads it and pass every pin as landed though its bytes stood changed at every line ending or at its close, the three cuts standing proven to move no value at any of the six hundred fifty eight recorded JSON files by the execution the Round 36 design records, the one cross seat of the class, the example poll standing byte identical to the first resampled poll, comparing two files of the class to each other and standing unmoved while both files carry the same cut, and the shares golden standing read through its lines alone at its golden pin, its endings and its close standing unasserted in the same posture, its closing line feed doubled alone among the shapes moving its lines. One pin in rust/tests/test_setup.rs, born in this slice, asserts the byte form whole over the population a walk of the examples tree returns, the walk standing in the stack form of the walk the sources pins read, turned on the examples tree and returning every file whose name ends in .json or in .txt, asserting over each file the walk returns that no carriage return stands in it and that it ends with exactly one line feed, so a recorded file whose byte form stood changed at any line ending or at its close falls at that pin though every value it carries stood whole. No value and no figure and no golden moves under this obligation, the two closes standing cured under the repair amendment FIX-GJ-34 in its own section after this one, and no behaviour moves, the cure standing test only in the setup target and the two example files of that amendment. Test, rust/tests/test_setup.rs."));
+    assert_eq!(
+        lines
+            .iter()
+            .filter(
+                |line| **line == "### GJ-73 full form, the byte form of the recorded data asserted"
+            )
+            .count(),
+        1
+    );
+    assert_eq!(
+        gj73,
+        "### GJ-73 full form, the byte form of the recorded data asserted\n\nGJ-73. The byte form of the recorded data asserted. The six hundred eighty three recorded files under examples, the questions and the polls and the envelopes and the goldens and the run records and the incident files and the price tables the earlier rounds record there, stand in one byte form, every line ending standing as a line feed alone with no carriage return standing in any of them, and each file standing closed by exactly one line feed at its end, and as landed that form stands asserted only where a comparison already reads the bytes whole, the makers' three file lists comparing seventy four of the files byte for byte with the recorded tree, sixty nine of them recorded JSON and five of them goldens, and nineteen more of the goldens standing compared whole against the readings they record at their golden pins, and no pin as landed asserting the endings or the close of the five hundred eighty nine recorded JSON files that stand read through the production parser alone, the JSON reading the loaders rest on admitting a carriage return standing between two tokens as whitespace and skipping the whitespace standing after the document's end, so a recorded JSON file of that class whose line endings stood re-terminated with carriage returns, or whose closing line feed stood removed or doubled, would parse to the same value at every seat that reads it and pass every pin as landed though its bytes stood changed at every line ending or at its close, the three cuts standing proven to move no value at any of the six hundred fifty eight recorded JSON files by the execution the Round 36 design records, the one cross seat of the class, the example poll standing byte identical to the first resampled poll, comparing two files of the class to each other and standing unmoved while both files carry the same cut, and the shares golden standing read through its lines alone at its golden pin, its endings and its close standing unasserted in the same posture, its closing line feed doubled alone among the shapes moving its lines. One pin in rust/tests/test_setup.rs, born in this slice, asserts the byte form whole over the population a walk of the examples tree returns, the walk standing in the stack form of the walk the sources pins read, turned on the examples tree and returning every file whose name ends in .json or in .txt, asserting over each file the walk returns that no carriage return stands in it and that it ends with exactly one line feed, so a recorded file whose byte form stood changed at any line ending or at its close falls at that pin though every value it carries stood whole. No value and no figure and no golden moves under this obligation, the two closes standing cured under the repair amendment FIX-GJ-34 in its own section after this one, and no behaviour moves, the cure standing test only in the setup target and the two example files of that amendment. Test, rust/tests/test_setup.rs.\n"
+    );
+    let gj74 = contract_section(
+        &text,
+        "### GJ-74 full form, the recorded byte cut execution",
+    );
+    assert!(gj74.contains("GJ-74. The recorded byte cut execution. The failure mode standing at the byte form as GJ-73 lands, a recorded file carrying every value whole with its line endings re-terminated or its closing line feed removed or doubled, and passing every pin as landed at the seats the class of the file leaves unasserted, stands executed on the Round 36 slice tree in its own fresh target directory at the seats GJ-73 reaches, the cuts standing shaped by the classes the Round 36 design computes over the population, the five hundred eighty nine files of the parsed class standing cut together at each of the three shapes, the sixty nine files of the makers' class standing cut together at each of the three shapes, the shares golden standing cut at its own seat at each of the three shapes, one golden of the compared class, the accord golden, standing cut at its own seat at each of the three shapes as the witness of its class, and the two files of the resample pair, the example poll and the first resampled poll, each standing cut alone at the re-termination shape, fourteen cuts in all on the slice tree and the same fourteen on the merged tree the slice stands on, and its failing set stands read from assertion failures alone, a failure of the environment standing beside the set and never inside it. The sets as computed by the Round 36 design stand at the pin GJ-73 lands alone at each cut of the parsed class, and at the pair seats at the pin GJ-73 lands and the resample identity pin together, and at each cut of the makers' class at the pin GJ-73 lands and the three makers' pins together, and at the accord seat at the pin GJ-73 lands and the accord golden pin together, and at the shares seat at the pin GJ-73 lands alone at the re-termination and at the closing line feed removed and at the pin GJ-73 lands and the shares golden pin together at the closing line feed doubled, and on the merged tree the slice stands on the cuts of the parsed class pass whole over every pin, the cuts of the makers' class falling at the three makers' pins alone, the accord cuts at the accord golden pin alone, the shares cuts passing whole at the re-termination and at the closing line feed removed and falling at the shares golden pin alone at the closing line feed doubled, and the pair cuts at the resample identity pin alone, the gap GJ-73 closes standing proven in both directions. Every parting between the executed set and the computed set stands named in the execution record the slice carries in the setup target over the pin GJ-73 lands. The record states no posture it did not execute, and the round that carries this obligation does not close while the execution it charges stands unexecuted. Test, rust/tests/test_setup.rs."));
+    assert_eq!(
+        lines
+            .iter()
+            .filter(|line| **line == "### GJ-74 full form, the recorded byte cut execution")
+            .count(),
+        1
+    );
+    assert_eq!(
+        gj74,
+        "### GJ-74 full form, the recorded byte cut execution\n\nGJ-74. The recorded byte cut execution. The failure mode standing at the byte form as GJ-73 lands, a recorded file carrying every value whole with its line endings re-terminated or its closing line feed removed or doubled, and passing every pin as landed at the seats the class of the file leaves unasserted, stands executed on the Round 36 slice tree in its own fresh target directory at the seats GJ-73 reaches, the cuts standing shaped by the classes the Round 36 design computes over the population, the five hundred eighty nine files of the parsed class standing cut together at each of the three shapes, the sixty nine files of the makers' class standing cut together at each of the three shapes, the shares golden standing cut at its own seat at each of the three shapes, one golden of the compared class, the accord golden, standing cut at its own seat at each of the three shapes as the witness of its class, and the two files of the resample pair, the example poll and the first resampled poll, each standing cut alone at the re-termination shape, fourteen cuts in all on the slice tree and the same fourteen on the merged tree the slice stands on, and its failing set stands read from assertion failures alone, a failure of the environment standing beside the set and never inside it. The sets as computed by the Round 36 design stand at the pin GJ-73 lands alone at each cut of the parsed class, and at the pair seats at the pin GJ-73 lands and the resample identity pin together, and at each cut of the makers' class at the pin GJ-73 lands and the three makers' pins together, and at the accord seat at the pin GJ-73 lands and the accord golden pin together, and at the shares seat at the pin GJ-73 lands alone at the re-termination and at the closing line feed removed and at the pin GJ-73 lands and the shares golden pin together at the closing line feed doubled, and on the merged tree the slice stands on the cuts of the parsed class pass whole over every pin, the cuts of the makers' class falling at the three makers' pins alone, the accord cuts at the accord golden pin alone, the shares cuts passing whole at the re-termination and at the closing line feed removed and falling at the shares golden pin alone at the closing line feed doubled, and the pair cuts at the resample identity pin alone, the gap GJ-73 closes standing proven in both directions. Every parting between the executed set and the computed set stands named in the execution record the slice carries in the setup target over the pin GJ-73 lands. The record states no posture it did not execute, and the round that carries this obligation does not close while the execution it charges stands unexecuted. Test, rust/tests/test_setup.rs.\n"
+    );
+    let fixgj34 = contract_section(
+        &text,
+        "### FIX-GJ-34, amending PORT-2, the closes of the two recorded files standing open",
+    );
+    assert!(fixgj34.contains("FIX-GJ-34, amending PORT-2, the closes of the two recorded files standing open. PORT-2 states that the examples and goldens under examples do not move and that no example file changes by one byte for the port, and two of the recorded files stand short of the one byte form GJ-73 asserts, the price table at examples/full-prices.json standing closed by no line feed at its end and the incident input at examples/full/incident.json standing closed by no line feed at its end, each read as landed through the parser alone, the price table by the price loader and the incident input by the full maker, so the missing close moves no value at any seat. Under this amendment one line feed stands added at the close of each of the two files and no other byte of either file moves, the two files standing excepted from the byte for byte carry of PORT-2 at their closes alone, and every value each file carries stands as it stood, the parse of each file standing equal to its standing parse as the Round 36 design executed over both files. No behaviour and no figure and no golden moves under this amendment, and no word of PORT-2 or of GJ-7 moves, the cure standing in the two example files alone, and the number stands as the next repair number no standing charge reserves, FIX-GJ-30 standing reserved against the redundancy class of GJ-49 as the record leaves it. The amendment stands asserted whole by the contract carrying pin of this slice in rust/tests/test_setup.rs. Test, rust/tests/test_setup.rs."));
+    assert_eq!(
+        lines
+            .iter()
+            .filter(|line| **line == "### FIX-GJ-34, amending PORT-2, the closes of the two recorded files standing open")
+            .count(),
+        1
+    );
+    assert_eq!(
+        fixgj34,
+        "### FIX-GJ-34, amending PORT-2, the closes of the two recorded files standing open\n\nFIX-GJ-34, amending PORT-2, the closes of the two recorded files standing open. PORT-2 states that the examples and goldens under examples do not move and that no example file changes by one byte for the port, and two of the recorded files stand short of the one byte form GJ-73 asserts, the price table at examples/full-prices.json standing closed by no line feed at its end and the incident input at examples/full/incident.json standing closed by no line feed at its end, each read as landed through the parser alone, the price table by the price loader and the incident input by the full maker, so the missing close moves no value at any seat. Under this amendment one line feed stands added at the close of each of the two files and no other byte of either file moves, the two files standing excepted from the byte for byte carry of PORT-2 at their closes alone, and every value each file carries stands as it stood, the parse of each file standing equal to its standing parse as the Round 36 design executed over both files. No behaviour and no figure and no golden moves under this amendment, and no word of PORT-2 or of GJ-7 moves, the cure standing in the two example files alone, and the number stands as the next repair number no standing charge reserves, FIX-GJ-30 standing reserved against the redundancy class of GJ-49 as the record leaves it. The amendment stands asserted whole by the contract carrying pin of this slice in rust/tests/test_setup.rs. Test, rust/tests/test_setup.rs.\n"
     );
 }
