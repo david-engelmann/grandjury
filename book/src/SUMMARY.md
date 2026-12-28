@@ -3,6 +3,7 @@
 [Introduction](introduction.md)
 
 - [Thesis](thesis.md)
+- [Explainer](explainer.md)
 - [User Guide](guide.md)
 - [Pipeline Cookbook](cookbook.md)
 - [Architecture](architecture.md)

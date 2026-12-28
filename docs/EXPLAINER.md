@@ -137,7 +137,7 @@ Both runs printed the same digest on the machine used for this page, `d6588b8915
 
 ## Footprint
 
-The release binary built for this page measured 951168 bytes, using `ls -l target/release/grandjury` after `cargo build --release` with Rust 1.100.0 on an Apple silicon Mac. Size varies with toolchain and platform. See [PERFORMANCE.md](PERFORMANCE.md) for the benchmark reading.
+The release binary measures `928.0 KiB` (`950,288` bytes) in [PERFORMANCE.md](PERFORMANCE.md), built with `cargo build --release --locked` on Apple silicon. Size varies with toolchain and platform. See [PERFORMANCE.md](PERFORMANCE.md) for the benchmark reading.
 
 ## What grandjury does not do
 

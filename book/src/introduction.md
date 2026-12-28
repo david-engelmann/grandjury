@@ -19,6 +19,7 @@ Grandjury is a Rust library and command line tool that aggregates recorded answe
 | Document | What it covers |
 | --- | --- |
 | [THESIS.md](thesis.md) | Architectural thesis for deterministic multi-agent orchestration and the Spectacle Line |
+| [EXPLAINER.md](explainer.md) | The problem, the mechanism, and reproducible results with captured output |
 | [GUIDE.md](guide.md) | Installation, 60-second walkthrough, categorized command matrix, and multi-agent pipeline recipes |
 | [COOKBOOK.md](cookbook.md) | Five-stage closed-loop Spectacle pipeline (`myriad` -> `grandjury` -> `deadheat` -> `stickler` -> `paceghost`), reusable GitHub Action, and `man` page |
 | [ARCHITECTURE.md](architecture.md) | Four-stage processing pipeline, module map, exact arithmetic guarantees, and input fencing |

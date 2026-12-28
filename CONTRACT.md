@@ -1197,6 +1197,38 @@ GJ-67. The head form of the source texts asserted. The thirty three sources unde
 
 GJ-68. The source head cut execution. The failure mode standing at the head form as GJ-67 lands, a source carrying every line whole and standing in the one byte form of GJ-65 and carrying a byte order mark at its head, and passing every pin as landed, stands executed on the Round 33 slice tree in its own fresh target directory at each seat GJ-67 reaches, each of the thirty three sources standing with a byte order mark prepended at its head, thirty three cuts in all, and its failing set stands read from assertion failures alone, a failure of the environment standing beside the set and never inside it. The set as computed by the Round 33 design stands at the one pin GJ-67 lands at each seat, and on the merged tree the slice stands on the same thirty three cuts pass whole over every pin, the gap GJ-67 closes standing proven in both directions. Every parting between the executed set and the computed set stands named in the execution record the slice carries in the setup target over the pin GJ-67 lands. The record states no posture it did not execute, and the round that carries this obligation does not close while the execution it charges stands unexecuted. Test, rust/tests/test_setup.rs.
 
+## Product launch obligations, v0.3.0
+
+This section states the obligations for the v0.3.0 product launch slice. The Round 1 to Round 33 sections, the Round 27 repair amendments, and the port sections above stand unchanged. Where this section adds a command or library surface, every existing command output and every existing golden stands byte identical.
+
+### LAUNCH-1, cross platform terminal width lookup
+
+The Unix terminal width helper in rust/src/cli.rs selects the platform TIOCGWINSZ request constant by target OS, using 0x5413 on Linux and 0x40087468 on macOS and BSD targets, and returns no width on other Unix targets without issuing an ioctl call. Test, rust/src/cli.rs.
+
+### LAUNCH-2, envelope ingestion command
+
+The ingest module in rust/src/ingest.rs and the ingest command normalize recorded decision model envelopes from a directory of sorted JSON files against a question specification file into a version 1 poll JSON record. Supported routes are auto, jev, chat, anthropic, gemini, and direct, with response_from_anthropic_envelope, response_from_gemini_envelope, response_from_direct_envelope, and response_from_envelope_auto standing in rust/src/seats.rs beside the unchanged Jev and chat readers. Every decision whose confidence falls below one half records as abstained under GJ-5. A failed or unparseable envelope is counted as failed and named in the report without fabricating a ballot. The emitted poll loads clean under load_poll_text. Test, rust/tests/test_ingest.rs.
+
+### LAUNCH-3, deterministic policy gate command
+
+The gate module in rust/src/gate.rs and the gate command evaluate a valid poll against exact policy thresholds named with --min-valid, --min-margin, --min-share, --max-abstained, --max-spoiled, --require-plurality, and --require-accord, with optional --json output. Share thresholds accept an exact fraction P/Q or a decimal in the closed range from zero to one without binary floating point. Every violated rule stands collected in the failure list. The command exits with status 0 when every rule passes, status 3 when any policy rule fails, status 1 when the poll file is invalid or malformed, and status 2 on usage errors. Test, rust/tests/test_gate.rs.
+
+### LAUNCH-4, ground truth scoring command
+
+The score module in rust/src/score.rs and the score command evaluate one poll file or one sequential poll directory against an explicit answer key file and an optional price table file, with optional --json output. Every existing descriptive reading remains neutral and takes no answer key. The score reading reports exact rational accuracy, coverage, error rate, false acceptance rate, and per category breakdowns for each individual model, for the pooled abstention first jury, and for the cross model accord jury that decides a question only when at least two distinct models hold a plurality and every standing plurality agrees. When a price table is provided, the reading reports exact base ten decimal total spend and cost per correct verdict rounded halves up at six decimal places. Test, rust/tests/test_score.rs.
+
+### LAUNCH-5, opt in JSON output
+
+The tally, cost, agreement, gate, and score commands accept an opt in --json flag that prints deterministic structured JSON holding exact fraction strings, integer numerators and denominators, half up percentage strings, and exact decimal cost strings. Default plain text output for every existing command stays byte identical. Test, rust/tests/test_gate.rs and rust/tests/test_score.rs.
+
+### LAUNCH-6, synthetic forged pages benchmark
+
+The repository ships a synthetic offline benchmark under examples/forged-pages holding twenty verification questions split evenly between forged page traps and authentic engineering pages, recorded ballots from three distinct synthetic model families with abstentions and spoiled ballots, a synthetic price table, an answer key, sample multi route envelopes under examples/forged-pages/sample-envelopes, and a golden score report at examples/forged-pages-score-golden.txt verified by examples/verify.sh. On the committed benchmark, both the pooled abstention first jury and the cross model accord jury produce strictly fewer forged page errors than every single model. Test, rust/tests/test_score.rs.
+
+### LAUNCH-7, idiomatic library ergonomics and examples
+
+The library provides Display and From string conversions on PText, ergonomic constructors on Poll and Response, runnable crate level rustdoc examples passing under cargo test --doc, and a runnable example at rust/examples/forged_pages_gate.rs. Test, cargo test --doc and cargo run --example forged_pages_gate.
+
 ## Appendix, the formats at version 1
 
 This appendix stands under FIX-GJ-17 and governs for implementers. It restates the six formats of this repo completely, each at version 1 as it stands today, with its literal keys. The round sections stand as the record of how the shapes arrived. The compatibility rule of FIX-GJ-17 stands over every shape in this appendix. Within a version a format may gain optional fields and nothing else, a change that removes a field, renames a key, or narrows a value takes a new version, and a reader ignores every field the format does not name.

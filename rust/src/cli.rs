@@ -216,7 +216,37 @@ fn parse_columns(value: &str) -> Option<usize> {
 }
 
 #[cfg(unix)]
+fn tiocgwinsz_request() -> Option<u64> {
+    #[cfg(target_os = "linux")]
+    {
+        Some(0x5413)
+    }
+    #[cfg(any(
+        target_os = "macos",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    ))]
+    {
+        Some(0x4008_7468)
+    }
+    #[cfg(not(any(
+        target_os = "linux",
+        target_os = "macos",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )))]
+    {
+        None
+    }
+}
+
+#[cfg(unix)]
 fn terminal_width() -> Option<usize> {
+    let request = tiocgwinsz_request()?;
     #[repr(C)]
     struct Winsize {
         ws_row: u16,
@@ -233,8 +263,7 @@ fn terminal_width() -> Option<usize> {
         ws_xpixel: 0,
         ws_ypixel: 0,
     };
-    // TIOCGWINSZ on Linux.
-    let result = unsafe { ioctl(1, 0x5413, &mut size as *mut Winsize) };
+    let result = unsafe { ioctl(1, request, &mut size as *mut Winsize) };
     if result == 0 && size.ws_col > 0 {
         Some(size.ws_col as usize)
     } else {
@@ -2108,5 +2137,35 @@ fn command_shares(values: &[PText]) -> Outcome {
             lines.push(format!("defect {}", defect));
             Outcome::plain(lines, 1)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_columns_accepts_positive_integers_and_refuses_invalid() {
+        assert_eq!(parse_columns("120"), Some(120));
+        assert_eq!(parse_columns(" 1_000 "), Some(1000));
+        assert_eq!(parse_columns("0"), None);
+        assert_eq!(parse_columns("-5"), None);
+        assert_eq!(parse_columns("abc"), None);
+        assert_eq!(parse_columns("99999999"), Some(1_000_000));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn tiocgwinsz_matches_platform_ioctl() {
+        #[cfg(target_os = "linux")]
+        assert_eq!(tiocgwinsz_request(), Some(0x5413));
+        #[cfg(any(
+            target_os = "macos",
+            target_os = "freebsd",
+            target_os = "openbsd",
+            target_os = "netbsd",
+            target_os = "dragonfly"
+        ))]
+        assert_eq!(tiocgwinsz_request(), Some(0x4008_7468));
     }
 }
