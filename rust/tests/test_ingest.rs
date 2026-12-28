@@ -115,7 +115,7 @@ fn ingest_dir_skips_failed_envelopes_and_emits_valid_poll() {
 #[test]
 fn cli_ingest_normalizes_shipped_sample_envelopes() {
     let env_dir = examples().join("forged-pages/sample-envelopes");
-    let q_path = env_dir.join("question.json");
+    let q_path = examples().join("forged-pages/sample-question.json");
     let scratch = TempDir::new("ingest-cli-out");
     let out_path = scratch.path.join("poll.json");
 
@@ -129,11 +129,10 @@ fn cli_ingest_normalizes_shipped_sample_envelopes() {
         &path_arg(&out_path),
     ]);
     assert_eq!(code, 0, "stderr: {}", stderr);
-    assert!(stdout.contains("attempted, 5"));
+    assert!(stdout.contains("attempted, 4"));
     assert!(stdout.contains("recorded, 4"));
     assert!(stdout.contains("abstained, 1"));
-    assert!(stdout.contains("failed, 1"));
-    assert!(stdout.contains("failed file, question.json"));
+    assert!(stdout.contains("failed, 0"));
 
     let written = read_text(&out_path);
     let (poll, defects) = load_poll_text(&written);

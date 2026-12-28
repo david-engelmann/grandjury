@@ -10,9 +10,9 @@ The session runs three commands.
 
 | Command | What it shows |
 | --- | --- |
-| `grandjury tally examples/recorded_poll.json` | Exact fractional vote shares with fifty sub-0.5 confidence responses isolated as abstentions |
-| `grandjury cost examples/recorded_poll.json examples/prices.json` | Flat six-decimal API spend computed without IEEE-754 float drift |
-| `grandjury agreement examples/pilot_poll.json examples/full_poll.json` | Per-model jury comparison contrasting full abstention against unanimous plurality |
+| `grandjury score examples/forged-pages examples/forged-pages/answer-key.json --prices examples/forged-pages/prices.json` | Forged Pages benchmark showing abstention-first pooled and accord juries cutting forged errors from 30% to 10% and 0% |
+| `grandjury gate examples/forged-pages/poll-09.json --min-valid 6 --min-share 3/4 --require-accord` | Exact-rational CI policy gate returning exit `0` when cross-model accord holds |
+| `grandjury tally examples/recorded_poll.json --json` | Machine-readable exact rational JSON output with abstentions kept disjoint |
 
 ## Tools
 

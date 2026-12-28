@@ -199,7 +199,8 @@ pub fn response_from_anthropic_envelope(juror: &PText, envelope: &JsonValue) -> 
         if block.as_object().is_none() {
             continue;
         }
-        let is_text = matches!(block.get("type"), Some(JsonValue::Str(t)) if *t == PText::from_text("text"));
+        let is_text =
+            matches!(block.get("type"), Some(JsonValue::Str(t)) if *t == PText::from_text("text"));
         if is_text {
             if let Some(JsonValue::Str(text)) = block.get("text") {
                 decision_text = Some(text);

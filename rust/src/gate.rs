@@ -124,13 +124,15 @@ pub fn evaluate_gate(poll: &Poll, policy: &GatePolicy) -> Result<GateReport, Str
         }
     }
     let juries_with_plurality = standing.len();
-    let accord =
-        juries_with_plurality >= 2 && standing.iter().all(|answer| answer == &standing[0]);
+    let accord = juries_with_plurality >= 2 && standing.iter().all(|answer| answer == &standing[0]);
 
     let mut failures: Vec<String> = Vec::new();
     if let Some(min_valid) = policy.min_valid {
         if tally.valid < min_valid {
-            failures.push(format!("valid {} is below min-valid {}", tally.valid, min_valid));
+            failures.push(format!(
+                "valid {} is below min-valid {}",
+                tally.valid, min_valid
+            ));
         }
     }
     if let Some(max_abstained) = policy.max_abstained {
@@ -156,10 +158,16 @@ pub fn evaluate_gate(poll: &Poll, policy: &GatePolicy) -> Result<GateReport, Str
         match margin {
             Some(found) if found >= min_margin => {}
             Some(found) => {
-                failures.push(format!("margin {} is below min-margin {}", found, min_margin));
+                failures.push(format!(
+                    "margin {} is below min-margin {}",
+                    found, min_margin
+                ));
             }
             None => {
-                failures.push(format!("margin not counted is below min-margin {}", min_margin));
+                failures.push(format!(
+                    "margin not counted is below min-margin {}",
+                    min_margin
+                ));
             }
         }
     }

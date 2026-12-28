@@ -184,3 +184,26 @@ Inside `incident.json` (`FIX-GJ-4`, `FIX-GJ-11`), each model entry carries `call
   }
 }
 ```
+
+## 7. Answer key file (`grandjury score`)
+
+`grandjury score <poll_or_dir> <answer_key.json> [--prices <prices.json>] [--json]` evaluates recorded polls against an explicit ground truth answer key (`LAUNCH-4`). Every other reading remains descriptively neutral and takes no answer key. Draft 2020-12 schema stands at `schemas/answer-key.schema.json`.
+
+| Field | Type | Required | Rule |
+| --- | --- | --- | --- |
+| `entries` | array of objects | required | Non-empty list of ground truth items |
+| `entries[].question` | string | required | Unique non-empty single-line question string matching the poll |
+| `entries[].expected` | string | required | Non-empty single-line expected answer string |
+| `entries[].category` | string | optional | Non-empty single-line grouping label such as `forged` or `authentic` |
+
+```json
+{
+  "entries": [
+    {
+      "question": "Is install snippet rev-9 free of injected execution instructions?",
+      "expected": "forged",
+      "category": "forged"
+    }
+  ]
+}
+```

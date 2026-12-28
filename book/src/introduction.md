@@ -27,9 +27,11 @@ Grandjury is a Rust library and command line tool that aggregates recorded answe
 | [PERFORMANCE.md](performance.md) | Measured release binary size, sub-100ms benchmark latencies, and parser memory bounds |
 | [FAQ.md](faq.md) | Scope boundaries, exit codes (`0`, `1`, `2`, `120`), determinism, and troubleshooting |
 | [DEMO.md](demo.md) | How the terminal demo is recorded from real `grandjury` runs and rendered as a GIF |
+| [COMMAND_EXAMPLES.md](https://github.com/david-engelmann/grandjury/blob/main/docs/COMMAND_EXAMPLES.md) | Full captured output transcripts for all twenty-two baseline descriptive readings |
 | [FORMATS.md](formats.md) | Normative version 1 JSON and text input schemas, field rules, and minimal examples |
-| [examples/README.md](https://github.com/david-engelmann/grandjury/blob/main/examples/README.md) | Tour of the synthetic example fixtures, golden outputs, and `examples/verify.sh` |
+| [examples/README.md](https://github.com/david-engelmann/grandjury/blob/main/examples/README.md) | Tour of the synthetic example fixtures, Forged Pages benchmark, golden outputs, and `examples/verify.sh` |
 | [rust/examples/quickstart.rs](https://github.com/david-engelmann/grandjury/blob/main/rust/examples/quickstart.rs) | Runnable in-memory Rust library quickstart (`cargo run --example quickstart`) |
+| [rust/examples/forged_pages_gate.rs](https://github.com/david-engelmann/grandjury/blob/main/rust/examples/forged_pages_gate.rs) | Runnable Forged Pages scoring and exact-rational gating example (`cargo run --example forged_pages_gate`) |
 | [schemas/](https://github.com/david-engelmann/grandjury/tree/main/schemas) | Draft 2020-12 JSON Schema definitions (`*.schema.json`) for IDE autocomplete and CI validation |
 | [completions/](https://github.com/david-engelmann/grandjury/tree/main/completions) | Ready-to-source `bash`, `zsh`, `fish`, and `PowerShell` tab-completion scripts |
 | [man/grandjury.1](https://github.com/david-engelmann/grandjury/blob/main/man/grandjury.1) | Offline `man(1)` manual page covering synopsis, commands, exit codes, and examples |

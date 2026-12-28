@@ -165,7 +165,8 @@ pub fn ingest_envelopes_dir(
     dir: &Path,
     route: Route,
 ) -> Result<IngestReport, Vec<String>> {
-    let read_dir = std::fs::read_dir(dir).map_err(|_| vec!["directory cannot be read".to_string()])?;
+    let read_dir =
+        std::fs::read_dir(dir).map_err(|_| vec!["directory cannot be read".to_string()])?;
     let mut files: Vec<(String, std::path::PathBuf)> = Vec::new();
     for entry in read_dir {
         let entry = match entry {

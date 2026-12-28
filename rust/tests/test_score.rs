@@ -73,21 +73,17 @@ fn forged_pages_benchmark_matches_golden_and_jury_beats_every_model() {
         min_single_forged
     );
     assert_eq!(forged_err(&report.accord), 0);
-    assert_eq!(
-        report.accord.overall.accuracy,
-        Ratio::from(BigInt::from(1))
-    );
+    assert_eq!(report.accord.overall.accuracy, Ratio::from(BigInt::from(1)));
 }
 
 #[test]
 fn cli_score_supports_single_poll_and_json_output() {
     let poll = examples().join("forged-pages/poll-09.json");
     let key = examples().join("forged-pages/answer-key.json");
-    let (stdout, stderr, code) =
-        run_cli(&["score", &path_arg(&poll), &path_arg(&key), "--json"]);
+    let (stdout, stderr, code) = run_cli(&["score", &path_arg(&poll), &path_arg(&key), "--json"]);
     assert_eq!(code, 0, "stderr: {}", stderr);
     let parsed = parse(&stdout).unwrap();
-    assert_eq!(parsed.get("questions").is_some(), true);
-    assert_eq!(parsed.get("pooled").is_some(), true);
-    assert_eq!(parsed.get("accord").is_some(), true);
+    assert!(parsed.get("questions").is_some());
+    assert!(parsed.get("pooled").is_some());
+    assert!(parsed.get("accord").is_some());
 }

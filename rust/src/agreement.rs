@@ -324,10 +324,7 @@ pub fn agreement_json(polls: &[Poll]) -> Result<String, String> {
                                 *count,
                             ))),
                         ),
-                        (
-                            PText::from_text("share"),
-                            crate::polls::share_json(share),
-                        ),
+                        (PText::from_text("share"), crate::polls::share_json(share)),
                     ])
                 })
                 .collect();
@@ -365,7 +362,10 @@ pub fn agreement_json(polls: &[Poll]) -> Result<String, String> {
                         reading.spoiled,
                     ))),
                 ),
-                (PText::from_text("answers"), crate::json::JsonValue::Arr(rows)),
+                (
+                    PText::from_text("answers"),
+                    crate::json::JsonValue::Arr(rows),
+                ),
                 (PText::from_text("plurality"), plurality_val),
             ]));
         }

@@ -22,8 +22,8 @@ fn main() {
     let (prices, p_defects) = load_prices_file(&dir.join("prices.json"));
     assert!(p_defects.is_empty());
 
-    let report = score_polls(&polls, &key.expect("valid key"), prices.as_ref())
-        .expect("score computes");
+    let report =
+        score_polls(&polls, &key.expect("valid key"), prices.as_ref()).expect("score computes");
     for line in render_score_lines(&report) {
         println!("{}", line);
     }

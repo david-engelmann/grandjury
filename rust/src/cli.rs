@@ -1494,10 +1494,9 @@ fn command_tally(file: &PText, json_mode: bool) -> Outcome {
     };
     if json_mode {
         return match tally_json(&poll) {
-            Ok(rendered) => Outcome::plain(
-                rendered.lines().map(|line| line.to_string()).collect(),
-                0,
-            ),
+            Ok(rendered) => {
+                Outcome::plain(rendered.lines().map(|line| line.to_string()).collect(), 0)
+            }
             Err(defect) => {
                 lines.push("invalid tally".to_string());
                 lines.push(format!("defect {}", defect));
@@ -1553,10 +1552,9 @@ fn command_cost(poll_file: &PText, prices_file: &PText, json_mode: bool) -> Outc
     };
     if json_mode {
         return match cost_json(&poll, &prices) {
-            Ok(Some(rendered)) => Outcome::plain(
-                rendered.lines().map(|line| line.to_string()).collect(),
-                0,
-            ),
+            Ok(Some(rendered)) => {
+                Outcome::plain(rendered.lines().map(|line| line.to_string()).collect(), 0)
+            }
             Ok(None) => Outcome::plain(Vec::new(), 1),
             Err(defect) => {
                 lines.push("invalid cost".to_string());
@@ -1592,10 +1590,9 @@ fn command_agreement(files: &[PText], json_mode: bool) -> Outcome {
     }
     if json_mode {
         return match agreement_json(&polls) {
-            Ok(rendered) => Outcome::plain(
-                rendered.lines().map(|line| line.to_string()).collect(),
-                0,
-            ),
+            Ok(rendered) => {
+                Outcome::plain(rendered.lines().map(|line| line.to_string()).collect(), 0)
+            }
             Err(defect) => {
                 lines.push("invalid agreement".to_string());
                 lines.push(format!("defect {}", defect));
@@ -2340,7 +2337,11 @@ fn parse_usize_flag(
         usage_error(
             spec,
             columns,
-            &format!("argument {}: invalid integer value: {}", flag, py_repr(value)),
+            &format!(
+                "argument {}: invalid integer value: {}",
+                flag,
+                py_repr(value)
+            ),
         )
     })
 }
@@ -2437,7 +2438,11 @@ fn command_ingest(args: &[PText], top_extras: Vec<PText>, columns: usize) -> Out
             .map(echo_text)
             .collect::<Vec<String>>()
             .join(" ");
-        return usage_error(&spec, columns, &format!("unrecognized arguments: {}", extras));
+        return usage_error(
+            &spec,
+            columns,
+            &format!("unrecognized arguments: {}", extras),
+        );
     }
 
     let (qspec, defects) = load_question_spec_file(&path_from_arg(&positionals[0]));
@@ -2611,7 +2616,11 @@ fn command_gate(args: &[PText], top_extras: Vec<PText>, columns: usize) -> Outco
             .map(echo_text)
             .collect::<Vec<String>>()
             .join(" ");
-        return usage_error(&spec, columns, &format!("unrecognized arguments: {}", extras));
+        return usage_error(
+            &spec,
+            columns,
+            &format!("unrecognized arguments: {}", extras),
+        );
     }
 
     let mut lines = Vec::new();
@@ -2631,7 +2640,10 @@ fn command_gate(args: &[PText], top_extras: Vec<PText>, columns: usize) -> Outco
     let code = if report.passed { 0 } else { 3 };
     if json_mode {
         let rendered = render_gate_json(&report);
-        Outcome::plain(rendered.lines().map(|line| line.to_string()).collect(), code)
+        Outcome::plain(
+            rendered.lines().map(|line| line.to_string()).collect(),
+            code,
+        )
     } else {
         Outcome::plain(render_gate_lines(&report), code)
     }
@@ -2696,7 +2708,11 @@ fn command_score(args: &[PText], top_extras: Vec<PText>, columns: usize) -> Outc
             .map(echo_text)
             .collect::<Vec<String>>()
             .join(" ");
-        return usage_error(&spec, columns, &format!("unrecognized arguments: {}", extras));
+        return usage_error(
+            &spec,
+            columns,
+            &format!("unrecognized arguments: {}", extras),
+        );
     }
 
     let mut lines = Vec::new();

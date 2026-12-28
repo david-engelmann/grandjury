@@ -14,9 +14,7 @@ use num_rational::Ratio;
 
 use crate::agreement::{jury_reading, poll_juries};
 use crate::json::{dumps, parse, JsonValue};
-use crate::polls::{
-    fraction_text, percent, read_text_or_defect, share_json, Poll, PriceTable,
-};
+use crate::polls::{fraction_text, percent, read_text_or_defect, share_json, Poll, PriceTable};
 use crate::pydecimal::PyDecimal;
 use crate::pynum::Num;
 use crate::pytext::PText;
@@ -38,7 +36,9 @@ pub struct AnswerKey {
 
 impl AnswerKey {
     pub fn find(&self, question: &PText) -> Option<&AnswerKeyEntry> {
-        self.entries.iter().find(|entry| &entry.question == question)
+        self.entries
+            .iter()
+            .find(|entry| &entry.question == question)
     }
 }
 
@@ -61,10 +61,7 @@ fn check_key_text(
     let text = match value {
         JsonValue::Str(text) => text,
         _ => {
-            defects.push(format!(
-                "entry {} field {} has the wrong type",
-                index, name
-            ));
+            defects.push(format!("entry {} field {} has the wrong type", index, name));
             return None;
         }
     };
@@ -351,21 +348,28 @@ pub fn score_polls(
     let mut abstained_ballots = 0usize;
     let mut spoiled_ballots = 0usize;
 
-    let mut model_overall: Vec<RunningCounts> =
-        (0..model_order.len()).map(|_| RunningCounts::default()).collect();
+    let mut model_overall: Vec<RunningCounts> = (0..model_order.len())
+        .map(|_| RunningCounts::default())
+        .collect();
     let mut model_cats: Vec<Vec<RunningCounts>> = (0..model_order.len())
-        .map(|_| (0..category_order.len()).map(|_| RunningCounts::default()).collect())
+        .map(|_| {
+            (0..category_order.len())
+                .map(|_| RunningCounts::default())
+                .collect()
+        })
         .collect();
     let mut model_prices: Vec<Vec<PyDecimal>> = vec![Vec::new(); model_order.len()];
     let mut model_unpriced: Vec<usize> = vec![0; model_order.len()];
 
     let mut pooled_overall = RunningCounts::default();
-    let mut pooled_cats: Vec<RunningCounts> =
-        (0..category_order.len()).map(|_| RunningCounts::default()).collect();
+    let mut pooled_cats: Vec<RunningCounts> = (0..category_order.len())
+        .map(|_| RunningCounts::default())
+        .collect();
 
     let mut accord_overall = RunningCounts::default();
-    let mut accord_cats: Vec<RunningCounts> =
-        (0..category_order.len()).map(|_| RunningCounts::default()).collect();
+    let mut accord_cats: Vec<RunningCounts> = (0..category_order.len())
+        .map(|_| RunningCounts::default())
+        .collect();
 
     let mut all_prices: Vec<PyDecimal> = Vec::new();
     let mut all_unpriced = 0usize;
@@ -443,8 +447,13 @@ pub fn score_polls(
         .iter()
         .enumerate()
         .map(|(i, model)| {
-            let spend = prices
-                .map(|_| compute_spend(&model_prices[i], model_unpriced[i], model_overall[i].correct));
+            let spend = prices.map(|_| {
+                compute_spend(
+                    &model_prices[i],
+                    model_unpriced[i],
+                    model_overall[i].correct,
+                )
+            });
             build_scorecard(
                 model.display(),
                 &model_overall[i],
@@ -455,8 +464,10 @@ pub fn score_polls(
         })
         .collect();
 
-    let pooled_spend = prices.map(|_| compute_spend(&all_prices, all_unpriced, pooled_overall.correct));
-    let accord_spend = prices.map(|_| compute_spend(&all_prices, all_unpriced, accord_overall.correct));
+    let pooled_spend =
+        prices.map(|_| compute_spend(&all_prices, all_unpriced, pooled_overall.correct));
+    let accord_spend =
+        prices.map(|_| compute_spend(&all_prices, all_unpriced, accord_overall.correct));
 
     let pooled = build_scorecard(
         "pooled jury".to_string(),

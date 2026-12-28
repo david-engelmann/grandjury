@@ -27,9 +27,11 @@ Grandjury is a Rust library and command line tool that aggregates recorded answe
 | [EXPLAINER.md](EXPLAINER.md) | The problem, the mechanism, and reproducible results with captured output |
 | [FAQ.md](FAQ.md) | Scope boundaries, exit codes (`0`, `1`, `2`, `120`), determinism, and troubleshooting |
 | [DEMO.md](DEMO.md) | How the terminal demo is recorded from real `grandjury` runs and rendered as a GIF |
+| [COMMAND_EXAMPLES.md](COMMAND_EXAMPLES.md) | Full captured output transcripts for all twenty-two baseline descriptive readings |
 | [../FORMATS.md](../FORMATS.md) | Normative version 1 JSON and text input schemas, field rules, and minimal examples |
-| [../examples/README.md](../examples/README.md) | Tour of the synthetic example fixtures, golden outputs, and `examples/verify.sh` |
+| [../examples/README.md](../examples/README.md) | Tour of the synthetic example fixtures, Forged Pages benchmark, golden outputs, and `examples/verify.sh` |
 | [../rust/examples/quickstart.rs](../rust/examples/quickstart.rs) | Runnable in-memory Rust library quickstart (`cargo run --example quickstart`) |
+| [../rust/examples/forged_pages_gate.rs](../rust/examples/forged_pages_gate.rs) | Runnable Forged Pages scoring and exact-rational gating example (`cargo run --example forged_pages_gate`) |
 | [../schemas/](../schemas/) | Draft 2020-12 JSON Schema definitions (`*.schema.json`) for IDE autocomplete and CI validation |
 | [../completions/](../completions/) | Ready-to-source `bash`, `zsh`, `fish`, and `PowerShell` tab-completion scripts |
 | [../man/grandjury.1](../man/grandjury.1) | Offline `man(1)` manual page covering synopsis, commands, exit codes, and examples |

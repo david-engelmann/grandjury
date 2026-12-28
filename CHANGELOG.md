@@ -2,6 +2,27 @@
 
 All notable product and packaging changes to `grandjury` stand recorded in this file.
 
+## 0.3.0
+
+Released on 2026-12-28.
+
+### Added
+
+- Multi-route envelope ingestion (`grandjury ingest`) and `grandjury::ingest`, extending `grandjury::seats` with Anthropic Messages, Gemini `generateContent`, direct JSON decision, and auto-detected route readers alongside unchanged Jev and chat readers (`LAUNCH-2`).
+- Deterministic exact-rational CI policy gating (`grandjury gate`) and `grandjury::gate` supporting `--min-valid`, `--min-margin`, `--min-share`, `--max-abstained`, `--max-spoiled`, `--require-plurality`, `--require-accord`, and `--json`, exiting `3` on policy failure (`LAUNCH-3`).
+- Ground-truth scoring (`grandjury score`) and `grandjury::score` comparing individual models, the pooled abstention-first jury, and the cross-model accord jury against an explicit answer key and optional price table (`LAUNCH-4`).
+- Opt-in `--json` output on `tally`, `cost`, `agreement`, `gate`, and `score` carrying exact rational fractions and base-ten decimal spend strings (`LAUNCH-5`).
+- Synthetic offline Forged Pages benchmark (`examples/forged-pages/`), sample multi-route envelopes, Draft 2020-12 `schemas/answer-key.schema.json`, and committed golden `examples/forged-pages-score-golden.txt` (`LAUNCH-6`).
+- Ergonomic `Display` and `From` implementations on `PText`, constructors on `Poll` and `Response`, runnable crate-level rustdoc tests, and `rust/examples/forged_pages_gate.rs` (`LAUNCH-7`).
+- Optional `args` input on root composite `action.yml`, updated 25-command completions (`bash`, `zsh`, `fish`, `PowerShell`), and updated `man/grandjury.1`.
+- Added `docs/COMMAND_EXAMPLES.md` housing full multi-command transcripts so `README.md` stays crisp and launch-ready.
+
+### Fixed
+
+- Selected platform `TIOCGWINSZ` ioctl constants by target OS in `rust/src/cli.rs` (`0x40087468` on macOS and BSD targets, `0x5413` on Linux) (`LAUNCH-1`).
+- Synced `docs/EXPLAINER.md` into `book/src/explainer.md`, `book/src/SUMMARY.md`, `book/src/introduction.md`, and `.github/workflows/docs.yml`, and aligned footprint figures with `docs/PERFORMANCE.md`.
+- Removed stale duplicate `docs/STOREFRONT_README_DRAFT.md`.
+
 ## 0.2.0
 
 Released on 2026-12-03.

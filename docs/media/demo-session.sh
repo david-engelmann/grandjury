@@ -7,9 +7,9 @@ type_command() {
   local text="$1" i
   for ((i = 0; i < ${#text}; i++)); do
     printf '%s' "${text:i:1}"
-    sleep 0.03
+    sleep 0.025
   done
-  sleep 0.4
+  sleep 0.35
   printf '\n'
 }
 
@@ -22,7 +22,7 @@ run() {
 cd "$(dirname "$0")/../.."
 command -v grandjury >/dev/null || { echo "grandjury is not on PATH" >&2; exit 2; }
 
-run 'grandjury tally examples/recorded_poll.json' 3
-run 'grandjury cost examples/recorded_poll.json examples/prices.json' 2
+run 'grandjury score examples/forged-pages examples/forged-pages/answer-key.json --prices examples/forged-pages/prices.json' 4
 run 'clear' 0
-run 'grandjury agreement examples/pilot_poll.json examples/full_poll.json' 4
+run 'grandjury gate examples/forged-pages/poll-09.json --min-valid 6 --min-share 3/4 --require-accord' 3
+run 'grandjury tally examples/recorded_poll.json --json' 3

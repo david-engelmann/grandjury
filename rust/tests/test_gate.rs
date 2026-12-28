@@ -56,13 +56,34 @@ fn gate_accumulates_every_failed_policy_rule() {
     assert!(!report.passed);
     assert_eq!(report.plurality, None);
     assert_eq!(report.failures.len(), 7);
-    assert!(report.failures.iter().any(|f| f.contains("valid 2 is below min-valid 3")));
-    assert!(report.failures.iter().any(|f| f.contains("abstained 1 exceeds max-abstained 0")));
-    assert!(report.failures.iter().any(|f| f.contains("spoiled 1 exceeds max-spoiled 0")));
-    assert!(report.failures.iter().any(|f| f.contains("no standing plurality")));
-    assert!(report.failures.iter().any(|f| f.contains("margin not counted is below min-margin 2")));
-    assert!(report.failures.iter().any(|f| f.contains("top share not counted is below min-share 2/3")));
-    assert!(report.failures.iter().any(|f| f.contains("cross-model accord not met")));
+    assert!(report
+        .failures
+        .iter()
+        .any(|f| f.contains("valid 2 is below min-valid 3")));
+    assert!(report
+        .failures
+        .iter()
+        .any(|f| f.contains("abstained 1 exceeds max-abstained 0")));
+    assert!(report
+        .failures
+        .iter()
+        .any(|f| f.contains("spoiled 1 exceeds max-spoiled 0")));
+    assert!(report
+        .failures
+        .iter()
+        .any(|f| f.contains("no standing plurality")));
+    assert!(report
+        .failures
+        .iter()
+        .any(|f| f.contains("margin not counted is below min-margin 2")));
+    assert!(report
+        .failures
+        .iter()
+        .any(|f| f.contains("top share not counted is below min-share 2/3")));
+    assert!(report
+        .failures
+        .iter()
+        .any(|f| f.contains("cross-model accord not met")));
 }
 
 #[test]
@@ -121,8 +142,8 @@ fn cli_json_mode_works_on_tally_cost_and_agreement() {
     let (t_out, _, t_code) = run_cli(&["tally", &path_arg(&poll), "--json"]);
     assert_eq!(t_code, 0);
     let t_json = parse(&t_out).unwrap();
-    assert_eq!(t_json.get("valid").is_some(), true);
-    assert_eq!(t_json.get("abstained").is_some(), true);
+    assert!(t_json.get("valid").is_some());
+    assert!(t_json.get("abstained").is_some());
 
     let (c_out, _, c_code) = run_cli(&["cost", &path_arg(&poll), &path_arg(&prices), "--json"]);
     assert_eq!(c_code, 0);

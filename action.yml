@@ -19,7 +19,11 @@ inputs:
     required: false
     default: ""
   extra-path:
-    description: "Optional second file or wave directory passed to two-argument invocations (cost, compare, agreement, or single-wave set readings)"
+    description: "Optional second file or wave directory passed to two-argument invocations (cost, compare, agreement, score, ingest, or single-wave set readings)"
+    required: false
+    default: ""
+  args:
+    description: "Optional whitespace-separated flags appended to command (for example --require-accord --min-margin 3 --json)"
     required: false
     default: ""
   working-directory:
@@ -114,16 +118,22 @@ runs:
         INPUT_CMD: ${{ inputs.command }}
         INPUT_TARGET: ${{ inputs.target-path }}
         INPUT_EXTRA: ${{ inputs.extra-path }}
+        INPUT_ARGS: ${{ inputs.args }}
       run: |
         set -euo pipefail
         if [ -n "$INPUT_EXTRA" ] && [ -z "$INPUT_TARGET" ]; then
           echo "error extra-path requires target-path" >&2
           exit 2
         fi
-        if [ -n "$INPUT_TARGET" ] && [ -n "$INPUT_EXTRA" ]; then
-          "$BIN_PATH" "$INPUT_CMD" "$INPUT_TARGET" "$INPUT_EXTRA"
-        elif [ -n "$INPUT_TARGET" ]; then
-          "$BIN_PATH" "$INPUT_CMD" "$INPUT_TARGET"
-        else
-          "$BIN_PATH" "$INPUT_CMD"
+        cmd=("$BIN_PATH" "$INPUT_CMD")
+        if [ -n "$INPUT_TARGET" ]; then
+          cmd+=("$INPUT_TARGET")
         fi
+        if [ -n "$INPUT_EXTRA" ]; then
+          cmd+=("$INPUT_EXTRA")
+        fi
+        if [ -n "$INPUT_ARGS" ]; then
+          read -r -a extra_flags <<< "$INPUT_ARGS"
+          cmd+=("${extra_flags[@]}")
+        fi
+        "${cmd[@]}"
