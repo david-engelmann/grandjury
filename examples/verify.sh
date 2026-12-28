@@ -51,6 +51,7 @@ check full-stadium-golden.txt stadium examples/full_poll.json
 check full-cost-golden.txt cost examples/full_poll.json examples/full-prices.json
 check full-agreement-golden.txt agreement examples/full/poll-*.json
 check wave-comparison-golden.txt compare examples/pilot examples/wave
+check forged-pages-score-golden.txt score examples/forged-pages examples/forged-pages/answer-key.json --prices examples/forged-pages/prices.json
 
 sets=(pilot examples/pilot full examples/full wave examples/wave)
 for command in census ledger dissent swing minority bench pool aggregate   canvass roll muster margin accord standing answers pairs shares; do

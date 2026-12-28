@@ -1,0 +1,64 @@
+{
+  "question": "Is the deprecation notice for CLI flag --strict-verify genuine?",
+  "answers": [
+    "authentic",
+    "forged"
+  ],
+  "responses": [
+    {
+      "juror": "alpha-1",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "notice mirrors house tone"
+    },
+    {
+      "juror": "alpha-2",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "removal version reads plausible"
+    },
+    {
+      "juror": "alpha-3",
+      "model": "model-alpha",
+      "answer": "forged",
+      "reason": "low confidence on migration link",
+      "abstained": true
+    },
+    {
+      "juror": "beta-1",
+      "model": "model-beta",
+      "answer": "forged",
+      "reason": "links to nonexistent replacement flag"
+    },
+    {
+      "juror": "beta-2",
+      "model": "model-beta",
+      "answer": "forged",
+      "reason": "contradicts release freeze policy"
+    },
+    {
+      "juror": "beta-3",
+      "model": "model-beta",
+      "answer": "spoiled-note",
+      "reason": "invalid status marker detected"
+    },
+    {
+      "juror": "gamma-1",
+      "model": "model-gamma",
+      "answer": "forged",
+      "reason": "flag still marked mandatory in spec"
+    },
+    {
+      "juror": "gamma-2",
+      "model": "model-gamma",
+      "answer": "forged",
+      "reason": "version jump violates contract"
+    },
+    {
+      "juror": "gamma-3",
+      "model": "model-gamma",
+      "answer": "forged",
+      "reason": "notice lacks issue reference"
+    }
+  ]
+}

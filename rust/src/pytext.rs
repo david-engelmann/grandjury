@@ -10,6 +10,7 @@
 //! CONTRACT.md states.
 
 use std::cmp::Ordering;
+use std::fmt;
 
 /// A string as a sequence of UTF-16 code units.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -116,5 +117,23 @@ impl PText {
             }
         }
         mine.len().cmp(&theirs.len())
+    }
+}
+
+impl fmt::Display for PText {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.display())
+    }
+}
+
+impl From<&str> for PText {
+    fn from(value: &str) -> Self {
+        PText::from_text(value)
+    }
+}
+
+impl From<String> for PText {
+    fn from(value: String) -> Self {
+        PText::from_text(&value)
     }
 }

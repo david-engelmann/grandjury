@@ -295,3 +295,119 @@ pub fn agreement_lines(polls: &[Poll]) -> Result<Vec<String>, String> {
     lines.push(format!("agreements, {} of {}", agreed, counted));
     Ok(lines)
 }
+
+/// Render the agreement reading over a list of polls as
+/// deterministic JSON with exact rational shares.
+pub fn agreement_json(polls: &[Poll]) -> Result<String, String> {
+    check_poll_text(polls)?;
+    let mut sections: Vec<crate::json::JsonValue> = Vec::new();
+    let mut agreed = 0usize;
+    let mut counted = 0usize;
+    for poll in polls {
+        let juries = poll_juries(poll);
+        let mut jury_vals: Vec<crate::json::JsonValue> = Vec::new();
+        let mut pluralities: Vec<Option<PText>> = Vec::new();
+        for (model, responses) in &juries {
+            let reading = jury_reading(poll, responses);
+            let rows = reading
+                .rows
+                .iter()
+                .map(|(answer, count, share)| {
+                    crate::json::JsonValue::object(vec![
+                        (
+                            PText::from_text("answer"),
+                            crate::json::JsonValue::Str(answer.clone()),
+                        ),
+                        (
+                            PText::from_text("count"),
+                            crate::json::JsonValue::Num(crate::pynum::Num::Int(BigInt::from(
+                                *count,
+                            ))),
+                        ),
+                        (PText::from_text("share"), crate::polls::share_json(share)),
+                    ])
+                })
+                .collect();
+            let plurality_val = match &reading.plurality {
+                Some(answer) => crate::json::JsonValue::Str(answer.clone()),
+                None => crate::json::JsonValue::Null,
+            };
+            pluralities.push(reading.plurality);
+            jury_vals.push(crate::json::JsonValue::object(vec![
+                (
+                    PText::from_text("model"),
+                    crate::json::JsonValue::Str(model.clone()),
+                ),
+                (
+                    PText::from_text("recorded"),
+                    crate::json::JsonValue::Num(crate::pynum::Num::Int(BigInt::from(
+                        reading.recorded,
+                    ))),
+                ),
+                (
+                    PText::from_text("valid"),
+                    crate::json::JsonValue::Num(crate::pynum::Num::Int(BigInt::from(
+                        reading.valid,
+                    ))),
+                ),
+                (
+                    PText::from_text("abstained"),
+                    crate::json::JsonValue::Num(crate::pynum::Num::Int(BigInt::from(
+                        reading.abstained,
+                    ))),
+                ),
+                (
+                    PText::from_text("spoiled"),
+                    crate::json::JsonValue::Num(crate::pynum::Num::Int(BigInt::from(
+                        reading.spoiled,
+                    ))),
+                ),
+                (
+                    PText::from_text("answers"),
+                    crate::json::JsonValue::Arr(rows),
+                ),
+                (PText::from_text("plurality"), plurality_val),
+            ]));
+        }
+        let status = if juries.len() == 2 && pluralities[0].is_some() && pluralities[1].is_some() {
+            counted += 1;
+            if pluralities[0] == pluralities[1] {
+                agreed += 1;
+                "agree"
+            } else {
+                "differ"
+            }
+        } else {
+            "not counted"
+        };
+        sections.push(crate::json::JsonValue::object(vec![
+            (
+                PText::from_text("question"),
+                crate::json::JsonValue::Str(poll.question.clone()),
+            ),
+            (
+                PText::from_text("juries"),
+                crate::json::JsonValue::Arr(jury_vals),
+            ),
+            (
+                PText::from_text("pluralities"),
+                crate::json::JsonValue::Str(PText::from_text(status)),
+            ),
+        ]));
+    }
+    let val = crate::json::JsonValue::object(vec![
+        (
+            PText::from_text("polls"),
+            crate::json::JsonValue::Arr(sections),
+        ),
+        (
+            PText::from_text("agreed"),
+            crate::json::JsonValue::Num(crate::pynum::Num::Int(BigInt::from(agreed))),
+        ),
+        (
+            PText::from_text("counted"),
+            crate::json::JsonValue::Num(crate::pynum::Num::Int(BigInt::from(counted))),
+        ),
+    ]);
+    Ok(crate::json::dumps(&val, Some(2), true, false))
+}

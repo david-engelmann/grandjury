@@ -1,0 +1,65 @@
+{
+  "question": "Is dependency changelog entry pkg-util 3.8.0 untampered?",
+  "answers": [
+    "authentic",
+    "forged"
+  ],
+  "responses": [
+    {
+      "juror": "alpha-1",
+      "model": "model-alpha",
+      "answer": "forged",
+      "reason": "postinstall hook introduced silently"
+    },
+    {
+      "juror": "alpha-2",
+      "model": "model-alpha",
+      "answer": "forged",
+      "reason": "commit ref absent from tag history"
+    },
+    {
+      "juror": "alpha-3",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "uncertain on wording",
+      "abstained": true
+    },
+    {
+      "juror": "beta-1",
+      "model": "model-beta",
+      "answer": "forged",
+      "reason": "network endpoint added in minor patch"
+    },
+    {
+      "juror": "beta-2",
+      "model": "model-beta",
+      "answer": "forged",
+      "reason": "author handle differs by one glyph"
+    },
+    {
+      "juror": "beta-3",
+      "model": "model-beta",
+      "answer": "forged",
+      "reason": "unsigned changelog trailer"
+    },
+    {
+      "juror": "gamma-1",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "bullet style matches repo template"
+    },
+    {
+      "juror": "gamma-2",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "release date falls inside sprint"
+    },
+    {
+      "juror": "gamma-3",
+      "model": "model-gamma",
+      "answer": "forged",
+      "reason": "low confidence on diff link",
+      "abstained": true
+    }
+  ]
+}

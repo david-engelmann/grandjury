@@ -1,0 +1,956 @@
+# Command Output Examples
+
+Captured output examples and excerpts for the twenty-two baseline descriptive readings over the synthetic village-library poll sets under `examples/`. Complete output files live under `examples/*-golden.txt`. See [../README.md](../README.md) for the Forged Pages benchmark, `ingest`, `gate`, `score`, and `--json` quickstart.
+
+Each file loads whole or not at all. A malformed poll yields no reading, and its loader names every malformed field it finds. A response naming an answer that was not offered is counted as spoiled and reported apart from the tally of the offered answers. The polls under examples were recorded in earlier rounds from two decision model routes under stated caps, and they stand committed as fixtures with their raw envelopes and their run records.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="media/grandjury-architecture-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="media/grandjury-architecture-light.svg">
+    <img alt="grandjury architecture" src="media/grandjury-architecture-light.svg" width="880">
+  </picture>
+</p>
+
+| Family | Commands | Arguments | Purpose |
+| --- | --- | --- | --- |
+| Single poll (4) | `tally`, `stadium`, `cost`, `agreement` | `<poll.json>` (`+ <prices.json>` on `cost`) | Vote shares, `#` bar charts with walls of reasons, exact response spend, and per-model jury agreement |
+| Two-wave diff (1) | `compare` | `<first_dir> <second_dir>` | Pairwise plurality stability (`held`, `moved`, `not counted`) across two poll waves |
+| Multi-set campaign (17) | `census`, `ledger`, `dissent`, `swing`, `minority`, `bench`, `pool`, `aggregate`, `canvass`, `roll`, `muster`, `margin`, `accord`, `standing`, `answers`, `pairs`, `shares` | `<label> <dir> ...` | Cross-wave consensus, dissenters, swing courses, turnouts, margins, accord, and set shares |
+
+The tally command prints the count and the share for every answer in one recorded poll.
+
+```sh
+grandjury tally examples/recorded_poll.json
+```
+
+```text
+question, Should the village library open on Sunday mornings?
+responses, 100
+valid, 50
+spoiled, 0
+abstained, 50
+open on Sundays, 50, 100.0%
+stay closed on Sundays, 0, 0.0%
+```
+
+The stadium command prints the tally of one poll as a histogram together with a wall of the jurors' one line reasons. The reading over the recorded poll runs to 108 lines and its full output stands at examples/stadium-golden.txt, so the first lines and the last lines stand below with the middle elided.
+
+```sh
+grandjury stadium examples/recorded_poll.json
+```
+
+```text
+question, Should the village library open on Sunday mornings?
+responses, 100
+open on Sundays |########################################| 50, 100.0%
+stay closed on Sundays || 0, 0.0%
+wall of reasons
+open on Sundays
+  openai-1, openai/gpt-6-luna chose open on Sundays with confidence 0.65
+...
+  jev-48, jev-1.13.0 chose open on Sundays with confidence 0.08 and abstained
+  jev-49, jev-1.13.0 chose open on Sundays with confidence 0.02 and abstained
+  jev-50, jev-1.13.0 chose stay closed on Sundays with confidence 0.02 and abstained
+```
+
+The cost command prints what a recorded poll would have cost live, priced from a stated price table and the response count.
+
+```sh
+grandjury cost examples/recorded_poll.json examples/prices.json
+```
+
+```text
+question, Should the village library open on Sunday mornings?
+responses, 100
+priced, 50 responses, 0.002600 dollars
+unpriced, 50 responses
+unpriced model, jev-1.13.0, 50 responses
+```
+
+The agreement command prints the agreement reading over recorded polls, stating for each poll and each jury the share every answer drew, the jury's plurality answer, and whether the pluralities of the two juries agree.
+
+```sh
+grandjury agreement examples/pilot_poll.json
+```
+
+```text
+question, Should the village library open on Sunday mornings?
+jury, jev-1.13.0, recorded 5, valid 0, abstained 5, spoiled 0
+  open on Sundays, 0, 0, 0.0%
+  stay closed on Sundays, 0, 0, 0.0%
+plurality, jev-1.13.0, none
+jury, openai/gpt-6-luna, recorded 5, valid 5, abstained 0, spoiled 0
+  open on Sundays, 5, 1, 100.0%
+  stay closed on Sundays, 0, 0, 0.0%
+plurality, openai/gpt-6-luna, open on Sundays
+pluralities, not counted
+agreements, 0 of 0
+```
+
+The compare command prints the wave comparison reading over two poll sets, stating for each question and each jury what each wave drew and whether the plurality held or moved. The reading over the pilot and the wave runs to 297 lines and its full output stands at examples/wave-comparison-golden.txt, so the first section and the closing lines stand below with the middle elided.
+
+```sh
+grandjury compare examples/pilot examples/wave
+```
+
+```text
+question, Should the village library open on Sunday mornings?
+jury, jev-1.13.0
+first wave, recorded 5, valid 0, abstained 5, spoiled 0
+  open on Sundays, 0, 0, 0.0%
+  stay closed on Sundays, 0, 0, 0.0%
+plurality, first wave, none
+second wave, recorded 5, valid 0, abstained 5, spoiled 0
+  open on Sundays, 0, 0, 0.0%
+...
+  cancel outright, 0, 0, 0.0%
+plurality, second wave, move into the hall
+movement, openai/gpt-6-luna, held
+movements, 16 held, 0 moved, 8 not counted
+```
+
+The census command prints the census reading over one or more recorded poll sets named with labels, question by question and jury by jury. The reading over the three recorded sets runs to 856 lines and its full output stands at examples/census-golden.txt, so the first lines and the closing lines stand below with the middle elided.
+
+```sh
+grandjury census pilot examples/pilot full examples/full wave examples/wave
+```
+
+```text
+question, Should the village library open on Sunday mornings?
+jury, jev-1.13.0
+set, pilot, recorded 5, valid 0, abstained 5, spoiled 0
+  open on Sundays, 0, 0, 0.0%
+  stay closed on Sundays, 0, 0, 0.0%
+plurality, pilot, none
+set, wave, recorded 5, valid 0, abstained 5, spoiled 0
+  open on Sundays, 0, 0, 0.0%
+...
+record, polls 64, recorded 567, valid 346, abstained 221, spoiled 0
+jury, jev-1.13.0, recorded 285, valid 165, abstained 120, spoiled 0
+jury, openai/gpt-6-luna, recorded 282, valid 181, abstained 101, spoiled 0
+movements, 16 held, 0 moved, 85 not counted
+```
+
+The ledger command prints the juror ledger reading over one or more recorded poll sets named with labels, respondent by respondent.
+
+```sh
+grandjury ledger pilot examples/pilot
+```
+
+```text
+respondent block, jev-1
+set, pilot, recorded 12, valid 7, abstained 5, spoiled 0
+respondent, jev-1, recorded 12, valid 7, abstained 5, spoiled 0
+agreement, 7 of 7, 1
+respondent block, jev-2
+set, pilot, recorded 12, valid 8, abstained 4, spoiled 0
+respondent, jev-2, recorded 12, valid 8, abstained 4, spoiled 0
+agreement, 8 of 8, 1
+respondent block, jev-3
+set, pilot, recorded 12, valid 7, abstained 5, spoiled 0
+respondent, jev-3, recorded 12, valid 7, abstained 5, spoiled 0
+agreement, 7 of 7, 1
+respondent block, jev-4
+set, pilot, recorded 12, valid 7, abstained 5, spoiled 0
+respondent, jev-4, recorded 12, valid 7, abstained 5, spoiled 0
+agreement, 7 of 7, 1
+respondent block, jev-5
+set, pilot, recorded 12, valid 6, abstained 6, spoiled 0
+respondent, jev-5, recorded 12, valid 6, abstained 6, spoiled 0
+agreement, 6 of 6, 1
+respondent block, openai-1
+set, pilot, recorded 12, valid 8, abstained 4, spoiled 0
+respondent, openai-1, recorded 12, valid 8, abstained 4, spoiled 0
+agreement, 8 of 8, 1
+respondent block, openai-2
+set, pilot, recorded 12, valid 6, abstained 6, spoiled 0
+respondent, openai-2, recorded 12, valid 6, abstained 6, spoiled 0
+agreement, 6 of 6, 1
+respondent block, openai-3
+set, pilot, recorded 12, valid 8, abstained 4, spoiled 0
+respondent, openai-3, recorded 12, valid 8, abstained 4, spoiled 0
+agreement, 8 of 8, 1
+respondent block, openai-4
+set, pilot, recorded 12, valid 8, abstained 4, spoiled 0
+respondent, openai-4, recorded 12, valid 8, abstained 4, spoiled 0
+agreement, 8 of 8, 1
+respondent block, openai-5
+set, pilot, recorded 12, valid 8, abstained 4, spoiled 0
+respondent, openai-5, recorded 12, valid 8, abstained 4, spoiled 0
+agreement, 8 of 8, 1
+record, polls 12, recorded 120, valid 73, abstained 47, spoiled 0
+movements, 0 held, 0 moved, 0 not counted
+```
+
+The dissent command prints the dissent reading over one or more recorded poll sets named with labels, each jury's plurality, the margin it stood by, and the respondents who stood against it. The reading over the pilot set alone runs to 97 lines, so its first blocks and its closing line stand below with the middle elided, and the full reading over the three recorded sets stands at examples/dissent-golden.txt.
+
+```sh
+grandjury dissent pilot examples/pilot
+```
+
+```text
+question, Should the village library open on Sunday mornings?
+jury, jev-1.13.0, recorded 5, valid 0, abstained 5, spoiled 0
+plurality, pilot, none
+margin, pilot, not counted
+question, Should the village library open on Sunday mornings?
+jury, openai/gpt-6-luna, recorded 5, valid 5, abstained 0, spoiled 0
+plurality, pilot, open on Sundays
+margin, pilot, 5
+...
+margin, pilot, 4
+dissents, 24 questions, 17 pluralities, 0 counted
+```
+
+The swing command prints the swing reading over one or more recorded poll sets named with labels, the plurality of each asking pooled over the whole poll, the margin it stood by, and the course of each question across its askings.
+
+```sh
+grandjury swing pilot examples/pilot
+```
+
+```text
+question, Should the village library open on Sunday mornings?
+asking, pilot, open on Sundays, margin 5
+course, held
+question, When should the community hall hold its spring clean?
+asking, pilot, the first Saturday of April, margin 5
+course, held
+question, Should the school bake sale take card payments?
+asking, pilot, both cards and cash, margin 10
+course, held
+question, Which night should the book club meet?
+asking, pilot, Wednesday, margin 4
+course, held
+question, Should the allotment gate be locked at dusk?
+asking, pilot, lock it at dusk, margin 7
+course, held
+question, What should the pub quiz do with tied scores?
+asking, pilot, a tiebreak question, margin 10
+course, held
+question, Should the parish newsletter go out by email instead of print?
+asking, pilot, both email and print, margin 10
+course, held
+question, When should the farmers market start in summer?
+asking, pilot, eight in the morning, margin 3
+course, held
+question, Should the scout troop camp by the river or in the woods?
+asking, pilot, in the woods, margin 5
+course, held
+question, What should the choir sing at the winter concert?
+asking, pilot, a mix of carols and folk songs, margin 5
+course, held
+question, Should the bus stop move closer to the shops?
+asking, pilot, none, margin not counted
+course, never decided
+question, How should the village fete handle rain?
+asking, pilot, move into the hall, margin 9
+course, held
+swings, 12 questions, 11 held, 0 swung, 1 never decided, 12 askings
+```
+
+The minority command prints the minority reading over one or more recorded poll sets named with labels, the plurality of each asking pooled over the whole poll, the margin it stood by, and the respondents whose valid answer was not the pooled plurality answer.
+
+```sh
+grandjury minority pilot examples/pilot
+```
+
+```text
+question, Should the village library open on Sunday mornings?
+plurality, pilot, open on Sundays
+margin, pilot, 5
+question, When should the community hall hold its spring clean?
+plurality, pilot, the first Saturday of April
+margin, pilot, 5
+question, Should the school bake sale take card payments?
+plurality, pilot, both cards and cash
+margin, pilot, 10
+question, Which night should the book club meet?
+plurality, pilot, Wednesday
+margin, pilot, 4
+question, Should the allotment gate be locked at dusk?
+plurality, pilot, lock it at dusk
+margin, pilot, 7
+question, What should the pub quiz do with tied scores?
+plurality, pilot, a tiebreak question
+margin, pilot, 10
+question, Should the parish newsletter go out by email instead of print?
+plurality, pilot, both email and print
+margin, pilot, 10
+question, When should the farmers market start in summer?
+plurality, pilot, eight in the morning
+margin, pilot, 3
+question, Should the scout troop camp by the river or in the woods?
+plurality, pilot, in the woods
+margin, pilot, 5
+question, What should the choir sing at the winter concert?
+plurality, pilot, a mix of carols and folk songs
+margin, pilot, 5
+question, Should the bus stop move closer to the shops?
+plurality, pilot, none
+margin, pilot, not counted
+question, How should the village fete handle rain?
+plurality, pilot, move into the hall
+margin, pilot, 9
+minorities, 12 questions, 12 askings, 11 pluralities, 0 dissenters
+```
+
+The bench command prints the bench reading over one or more recorded poll sets named with labels, model by model, stating the model's answer at each asking pooled over the juror names it answered under, the count of its valid answers, and how many of them stood with the pooled plurality of the asking.
+
+```sh
+grandjury bench pilot examples/pilot
+```
+
+```text
+model, jev-1.13.0
+question, Should the village library open on Sunday mornings?
+asking, pilot, none, valid 0, with the plurality 0
+question, When should the community hall hold its spring clean?
+asking, pilot, the first Saturday of April, valid 5, with the plurality 5
+question, Should the school bake sale take card payments?
+asking, pilot, both cards and cash, valid 5, with the plurality 5
+question, Which night should the book club meet?
+asking, pilot, Wednesday, valid 4, with the plurality 4
+question, Should the allotment gate be locked at dusk?
+asking, pilot, lock it at dusk, valid 5, with the plurality 5
+question, What should the pub quiz do with tied scores?
+asking, pilot, a tiebreak question, valid 5, with the plurality 5
+question, Should the parish newsletter go out by email instead of print?
+asking, pilot, both email and print, valid 5, with the plurality 5
+question, When should the farmers market start in summer?
+asking, pilot, eight in the morning, valid 1, with the plurality 1
+question, Should the scout troop camp by the river or in the woods?
+asking, pilot, none, valid 0, with the plurality 0
+question, What should the choir sing at the winter concert?
+asking, pilot, none, valid 0, with the plurality 0
+question, Should the bus stop move closer to the shops?
+asking, pilot, none, valid 0, with the plurality 0
+question, How should the village fete handle rain?
+asking, pilot, move into the hall, valid 5, with the plurality 5
+model, openai/gpt-6-luna
+question, Should the village library open on Sunday mornings?
+asking, pilot, open on Sundays, valid 5, with the plurality 5
+question, When should the community hall hold its spring clean?
+asking, pilot, none, valid 0, with the plurality 0
+question, Should the school bake sale take card payments?
+asking, pilot, both cards and cash, valid 5, with the plurality 5
+question, Which night should the book club meet?
+asking, pilot, none, valid 0, with the plurality 0
+question, Should the allotment gate be locked at dusk?
+asking, pilot, lock it at dusk, valid 2, with the plurality 2
+question, What should the pub quiz do with tied scores?
+asking, pilot, a tiebreak question, valid 5, with the plurality 5
+question, Should the parish newsletter go out by email instead of print?
+asking, pilot, both email and print, valid 5, with the plurality 5
+question, When should the farmers market start in summer?
+asking, pilot, eight in the morning, valid 2, with the plurality 2
+question, Should the scout troop camp by the river or in the woods?
+asking, pilot, in the woods, valid 5, with the plurality 5
+question, What should the choir sing at the winter concert?
+asking, pilot, a mix of carols and folk songs, valid 5, with the plurality 5
+question, Should the bus stop move closer to the shops?
+asking, pilot, none, valid 0, with the plurality 0
+question, How should the village fete handle rain?
+asking, pilot, move into the hall, valid 4, with the plurality 4
+benches, 2 models, 73 answers, 73 with the plurality
+```
+
+The pool command prints the pool reading over one or more recorded poll sets named with labels, question by question in the order the questions first appear across the sets, stating for every asking the counts of its whole poll pooled as one pool, the count standing behind every offered answer with its share of the valid answers, and the pooled plurality of the asking.
+
+```sh
+grandjury pool pilot examples/pilot
+```
+
+```text
+question, Should the village library open on Sunday mornings?
+set, pilot, recorded 10, valid 5, abstained 5, spoiled 0
+  open on Sundays, 5, 1, 100.0%
+  stay closed on Sundays, 0, 0, 0.0%
+plurality, pilot, open on Sundays
+question, When should the community hall hold its spring clean?
+set, pilot, recorded 10, valid 5, abstained 5, spoiled 0
+  the first Saturday of April, 5, 1, 100.0%
+  the last Saturday of April, 0, 0, 0.0%
+  a weekday evening, 0, 0, 0.0%
+plurality, pilot, the first Saturday of April
+question, Should the school bake sale take card payments?
+set, pilot, recorded 10, valid 10, abstained 0, spoiled 0
+  cards only, 0, 0, 0.0%
+  cash only, 0, 0, 0.0%
+  both cards and cash, 10, 1, 100.0%
+plurality, pilot, both cards and cash
+question, Which night should the book club meet?
+set, pilot, recorded 10, valid 4, abstained 6, spoiled 0
+  Tuesday, 0, 0, 0.0%
+  Wednesday, 4, 1, 100.0%
+  Thursday, 0, 0, 0.0%
+plurality, pilot, Wednesday
+question, Should the allotment gate be locked at dusk?
+set, pilot, recorded 10, valid 7, abstained 3, spoiled 0
+  lock it at dusk, 7, 1, 100.0%
+  leave it unlocked, 0, 0, 0.0%
+  lock it at nine, 0, 0, 0.0%
+plurality, pilot, lock it at dusk
+question, What should the pub quiz do with tied scores?
+set, pilot, recorded 10, valid 10, abstained 0, spoiled 0
+  a tiebreak question, 10, 1, 100.0%
+  share the prize, 0, 0, 0.0%
+  replay the final round, 0, 0, 0.0%
+plurality, pilot, a tiebreak question
+question, Should the parish newsletter go out by email instead of print?
+set, pilot, recorded 10, valid 10, abstained 0, spoiled 0
+  email only, 0, 0, 0.0%
+  print only, 0, 0, 0.0%
+  both email and print, 10, 1, 100.0%
+plurality, pilot, both email and print
+question, When should the farmers market start in summer?
+set, pilot, recorded 10, valid 3, abstained 7, spoiled 0
+  seven in the morning, 0, 0, 0.0%
+  eight in the morning, 3, 1, 100.0%
+  nine in the morning, 0, 0, 0.0%
+plurality, pilot, eight in the morning
+question, Should the scout troop camp by the river or in the woods?
+set, pilot, recorded 10, valid 5, abstained 5, spoiled 0
+  by the river, 0, 0, 0.0%
+  in the woods, 5, 1, 100.0%
+plurality, pilot, in the woods
+question, What should the choir sing at the winter concert?
+set, pilot, recorded 10, valid 5, abstained 5, spoiled 0
+  carols only, 0, 0, 0.0%
+  a mix of carols and folk songs, 5, 1, 100.0%
+  folk songs only, 0, 0, 0.0%
+plurality, pilot, a mix of carols and folk songs
+question, Should the bus stop move closer to the shops?
+set, pilot, recorded 10, valid 0, abstained 10, spoiled 0
+  move it closer, 0, 0, 0.0%
+  keep it where it is, 0, 0, 0.0%
+  add a second stop, 0, 0, 0.0%
+plurality, pilot, none
+question, How should the village fete handle rain?
+set, pilot, recorded 10, valid 9, abstained 1, spoiled 0
+  carry on in the rain, 0, 0, 0.0%
+  move into the hall, 9, 1, 100.0%
+  postpone by a week, 0, 0, 0.0%
+  cancel outright, 0, 0, 0.0%
+plurality, pilot, move into the hall
+pools, 12 questions, 12 askings, 73 valid, 11 pluralities
+```
+
+The aggregate command prints the aggregate reading over one or more recorded poll sets named with labels, question by question in the order the questions first appear across the sets, stating for every question the counts of all its askings summed as one pool, the count standing behind every offered answer of the question with its share of the pooled valid answers, and the pooled plurality of the question.
+
+```sh
+grandjury aggregate pilot examples/pilot
+```
+
+```text
+question, Should the village library open on Sunday mornings?
+pool, recorded 10, valid 5, abstained 5, spoiled 0
+  open on Sundays, 5, 1, 100.0%
+  stay closed on Sundays, 0, 0, 0.0%
+plurality, open on Sundays
+question, When should the community hall hold its spring clean?
+pool, recorded 10, valid 5, abstained 5, spoiled 0
+  the first Saturday of April, 5, 1, 100.0%
+  the last Saturday of April, 0, 0, 0.0%
+  a weekday evening, 0, 0, 0.0%
+plurality, the first Saturday of April
+question, Should the school bake sale take card payments?
+pool, recorded 10, valid 10, abstained 0, spoiled 0
+  cards only, 0, 0, 0.0%
+  cash only, 0, 0, 0.0%
+  both cards and cash, 10, 1, 100.0%
+plurality, both cards and cash
+question, Which night should the book club meet?
+pool, recorded 10, valid 4, abstained 6, spoiled 0
+  Tuesday, 0, 0, 0.0%
+  Wednesday, 4, 1, 100.0%
+  Thursday, 0, 0, 0.0%
+plurality, Wednesday
+question, Should the allotment gate be locked at dusk?
+pool, recorded 10, valid 7, abstained 3, spoiled 0
+  lock it at dusk, 7, 1, 100.0%
+  leave it unlocked, 0, 0, 0.0%
+  lock it at nine, 0, 0, 0.0%
+plurality, lock it at dusk
+question, What should the pub quiz do with tied scores?
+pool, recorded 10, valid 10, abstained 0, spoiled 0
+  a tiebreak question, 10, 1, 100.0%
+  share the prize, 0, 0, 0.0%
+  replay the final round, 0, 0, 0.0%
+plurality, a tiebreak question
+question, Should the parish newsletter go out by email instead of print?
+pool, recorded 10, valid 10, abstained 0, spoiled 0
+  email only, 0, 0, 0.0%
+  print only, 0, 0, 0.0%
+  both email and print, 10, 1, 100.0%
+plurality, both email and print
+question, When should the farmers market start in summer?
+pool, recorded 10, valid 3, abstained 7, spoiled 0
+  seven in the morning, 0, 0, 0.0%
+  eight in the morning, 3, 1, 100.0%
+  nine in the morning, 0, 0, 0.0%
+plurality, eight in the morning
+question, Should the scout troop camp by the river or in the woods?
+pool, recorded 10, valid 5, abstained 5, spoiled 0
+  by the river, 0, 0, 0.0%
+  in the woods, 5, 1, 100.0%
+plurality, in the woods
+question, What should the choir sing at the winter concert?
+pool, recorded 10, valid 5, abstained 5, spoiled 0
+  carols only, 0, 0, 0.0%
+  a mix of carols and folk songs, 5, 1, 100.0%
+  folk songs only, 0, 0, 0.0%
+plurality, a mix of carols and folk songs
+question, Should the bus stop move closer to the shops?
+pool, recorded 10, valid 0, abstained 10, spoiled 0
+  move it closer, 0, 0, 0.0%
+  keep it where it is, 0, 0, 0.0%
+  add a second stop, 0, 0, 0.0%
+plurality, none
+question, How should the village fete handle rain?
+pool, recorded 10, valid 9, abstained 1, spoiled 0
+  carry on in the rain, 0, 0, 0.0%
+  move into the hall, 9, 1, 100.0%
+  postpone by a week, 0, 0, 0.0%
+  cancel outright, 0, 0, 0.0%
+plurality, move into the hall
+aggregates, 12 questions, 12 askings, 73 valid, 11 pluralities
+```
+
+The canvass command prints the canvass reading over one or more recorded poll sets named with labels, question by question in the order the questions first appear across the sets, stating for every question, per jury, the counts of the jury summed over the askings of the question, the count standing behind every offered answer of the question with its share of the summed valid answers of the jury, and the plurality of the jury at the question.
+
+```sh
+grandjury canvass pilot examples/pilot
+```
+
+```text
+question, Should the village library open on Sunday mornings?
+jury, jev-1.13.0, recorded 5, valid 0, abstained 5, spoiled 0
+  open on Sundays, 0, 0, 0.0%
+  stay closed on Sundays, 0, 0, 0.0%
+plurality, none
+jury, openai/gpt-6-luna, recorded 5, valid 5, abstained 0, spoiled 0
+  open on Sundays, 5, 1, 100.0%
+  stay closed on Sundays, 0, 0, 0.0%
+plurality, open on Sundays
+question, When should the community hall hold its spring clean?
+jury, jev-1.13.0, recorded 5, valid 5, abstained 0, spoiled 0
+  the first Saturday of April, 5, 1, 100.0%
+  the last Saturday of April, 0, 0, 0.0%
+  a weekday evening, 0, 0, 0.0%
+plurality, the first Saturday of April
+jury, openai/gpt-6-luna, recorded 5, valid 0, abstained 5, spoiled 0
+  the first Saturday of April, 0, 0, 0.0%
+  the last Saturday of April, 0, 0, 0.0%
+  a weekday evening, 0, 0, 0.0%
+plurality, none
+question, Should the school bake sale take card payments?
+jury, jev-1.13.0, recorded 5, valid 5, abstained 0, spoiled 0
+  cards only, 0, 0, 0.0%
+  cash only, 0, 0, 0.0%
+  both cards and cash, 5, 1, 100.0%
+plurality, both cards and cash
+jury, openai/gpt-6-luna, recorded 5, valid 5, abstained 0, spoiled 0
+  cards only, 0, 0, 0.0%
+  cash only, 0, 0, 0.0%
+  both cards and cash, 5, 1, 100.0%
+plurality, both cards and cash
+question, Which night should the book club meet?
+jury, jev-1.13.0, recorded 5, valid 4, abstained 1, spoiled 0
+  Tuesday, 0, 0, 0.0%
+  Wednesday, 4, 1, 100.0%
+  Thursday, 0, 0, 0.0%
+plurality, Wednesday
+jury, openai/gpt-6-luna, recorded 5, valid 0, abstained 5, spoiled 0
+  Tuesday, 0, 0, 0.0%
+  Wednesday, 0, 0, 0.0%
+  Thursday, 0, 0, 0.0%
+plurality, none
+question, Should the allotment gate be locked at dusk?
+jury, jev-1.13.0, recorded 5, valid 5, abstained 0, spoiled 0
+  lock it at dusk, 5, 1, 100.0%
+  leave it unlocked, 0, 0, 0.0%
+  lock it at nine, 0, 0, 0.0%
+plurality, lock it at dusk
+jury, openai/gpt-6-luna, recorded 5, valid 2, abstained 3, spoiled 0
+  lock it at dusk, 2, 1, 100.0%
+  leave it unlocked, 0, 0, 0.0%
+  lock it at nine, 0, 0, 0.0%
+plurality, lock it at dusk
+question, What should the pub quiz do with tied scores?
+jury, jev-1.13.0, recorded 5, valid 5, abstained 0, spoiled 0
+  a tiebreak question, 5, 1, 100.0%
+  share the prize, 0, 0, 0.0%
+  replay the final round, 0, 0, 0.0%
+plurality, a tiebreak question
+jury, openai/gpt-6-luna, recorded 5, valid 5, abstained 0, spoiled 0
+  a tiebreak question, 5, 1, 100.0%
+  share the prize, 0, 0, 0.0%
+  replay the final round, 0, 0, 0.0%
+plurality, a tiebreak question
+question, Should the parish newsletter go out by email instead of print?
+jury, jev-1.13.0, recorded 5, valid 5, abstained 0, spoiled 0
+  email only, 0, 0, 0.0%
+  print only, 0, 0, 0.0%
+  both email and print, 5, 1, 100.0%
+plurality, both email and print
+jury, openai/gpt-6-luna, recorded 5, valid 5, abstained 0, spoiled 0
+  email only, 0, 0, 0.0%
+  print only, 0, 0, 0.0%
+  both email and print, 5, 1, 100.0%
+plurality, both email and print
+question, When should the farmers market start in summer?
+jury, jev-1.13.0, recorded 5, valid 1, abstained 4, spoiled 0
+  seven in the morning, 0, 0, 0.0%
+  eight in the morning, 1, 1, 100.0%
+  nine in the morning, 0, 0, 0.0%
+plurality, eight in the morning
+jury, openai/gpt-6-luna, recorded 5, valid 2, abstained 3, spoiled 0
+  seven in the morning, 0, 0, 0.0%
+  eight in the morning, 2, 1, 100.0%
+  nine in the morning, 0, 0, 0.0%
+plurality, eight in the morning
+question, Should the scout troop camp by the river or in the woods?
+jury, jev-1.13.0, recorded 5, valid 0, abstained 5, spoiled 0
+  by the river, 0, 0, 0.0%
+  in the woods, 0, 0, 0.0%
+plurality, none
+jury, openai/gpt-6-luna, recorded 5, valid 5, abstained 0, spoiled 0
+  by the river, 0, 0, 0.0%
+  in the woods, 5, 1, 100.0%
+plurality, in the woods
+question, What should the choir sing at the winter concert?
+jury, jev-1.13.0, recorded 5, valid 0, abstained 5, spoiled 0
+  carols only, 0, 0, 0.0%
+  a mix of carols and folk songs, 0, 0, 0.0%
+  folk songs only, 0, 0, 0.0%
+plurality, none
+jury, openai/gpt-6-luna, recorded 5, valid 5, abstained 0, spoiled 0
+  carols only, 0, 0, 0.0%
+  a mix of carols and folk songs, 5, 1, 100.0%
+  folk songs only, 0, 0, 0.0%
+plurality, a mix of carols and folk songs
+question, Should the bus stop move closer to the shops?
+jury, jev-1.13.0, recorded 5, valid 0, abstained 5, spoiled 0
+  move it closer, 0, 0, 0.0%
+  keep it where it is, 0, 0, 0.0%
+  add a second stop, 0, 0, 0.0%
+plurality, none
+jury, openai/gpt-6-luna, recorded 5, valid 0, abstained 5, spoiled 0
+  move it closer, 0, 0, 0.0%
+  keep it where it is, 0, 0, 0.0%
+  add a second stop, 0, 0, 0.0%
+plurality, none
+question, How should the village fete handle rain?
+jury, jev-1.13.0, recorded 5, valid 5, abstained 0, spoiled 0
+  carry on in the rain, 0, 0, 0.0%
+  move into the hall, 5, 1, 100.0%
+  postpone by a week, 0, 0, 0.0%
+  cancel outright, 0, 0, 0.0%
+plurality, move into the hall
+jury, openai/gpt-6-luna, recorded 5, valid 4, abstained 1, spoiled 0
+  carry on in the rain, 0, 0, 0.0%
+  move into the hall, 4, 1, 100.0%
+  postpone by a week, 0, 0, 0.0%
+  cancel outright, 0, 0, 0.0%
+plurality, move into the hall
+canvasses, 12 questions, 24 juries, 17 pluralities, 17 with the plurality
+```
+
+The roll command prints the roll reading over one or more recorded poll sets named with labels, jury by jury in the order the juries first appear across the sets, stating for every jury the block of the jury at every question it stands at, the question line and the jury line and the answer rows and the plurality line of the canvass block whole, and the standing of the jury over the record in the standing line that closes its section.
+
+```sh
+grandjury roll pilot examples/pilot
+```
+
+```text
+model, jev-1.13.0
+question, Should the village library open on Sunday mornings?
+jury, jev-1.13.0, recorded 5, valid 0, abstained 5, spoiled 0
+  open on Sundays, 0, 0, 0.0%
+  stay closed on Sundays, 0, 0, 0.0%
+plurality, none
+question, When should the community hall hold its spring clean?
+jury, jev-1.13.0, recorded 5, valid 5, abstained 0, spoiled 0
+  the first Saturday of April, 5, 1, 100.0%
+  the last Saturday of April, 0, 0, 0.0%
+  a weekday evening, 0, 0, 0.0%
+plurality, the first Saturday of April
+question, Should the school bake sale take card payments?
+jury, jev-1.13.0, recorded 5, valid 5, abstained 0, spoiled 0
+  cards only, 0, 0, 0.0%
+  cash only, 0, 0, 0.0%
+  both cards and cash, 5, 1, 100.0%
+plurality, both cards and cash
+question, Which night should the book club meet?
+jury, jev-1.13.0, recorded 5, valid 4, abstained 1, spoiled 0
+  Tuesday, 0, 0, 0.0%
+  Wednesday, 4, 1, 100.0%
+  Thursday, 0, 0, 0.0%
+plurality, Wednesday
+question, Should the allotment gate be locked at dusk?
+jury, jev-1.13.0, recorded 5, valid 5, abstained 0, spoiled 0
+  lock it at dusk, 5, 1, 100.0%
+  leave it unlocked, 0, 0, 0.0%
+  lock it at nine, 0, 0, 0.0%
+plurality, lock it at dusk
+question, What should the pub quiz do with tied scores?
+jury, jev-1.13.0, recorded 5, valid 5, abstained 0, spoiled 0
+  a tiebreak question, 5, 1, 100.0%
+  share the prize, 0, 0, 0.0%
+  replay the final round, 0, 0, 0.0%
+plurality, a tiebreak question
+question, Should the parish newsletter go out by email instead of print?
+jury, jev-1.13.0, recorded 5, valid 5, abstained 0, spoiled 0
+  email only, 0, 0, 0.0%
+  print only, 0, 0, 0.0%
+  both email and print, 5, 1, 100.0%
+plurality, both email and print
+question, When should the farmers market start in summer?
+jury, jev-1.13.0, recorded 5, valid 1, abstained 4, spoiled 0
+  seven in the morning, 0, 0, 0.0%
+  eight in the morning, 1, 1, 100.0%
+  nine in the morning, 0, 0, 0.0%
+plurality, eight in the morning
+question, Should the scout troop camp by the river or in the woods?
+jury, jev-1.13.0, recorded 5, valid 0, abstained 5, spoiled 0
+  by the river, 0, 0, 0.0%
+  in the woods, 0, 0, 0.0%
+plurality, none
+question, What should the choir sing at the winter concert?
+jury, jev-1.13.0, recorded 5, valid 0, abstained 5, spoiled 0
+  carols only, 0, 0, 0.0%
+  a mix of carols and folk songs, 0, 0, 0.0%
+  folk songs only, 0, 0, 0.0%
+plurality, none
+question, Should the bus stop move closer to the shops?
+jury, jev-1.13.0, recorded 5, valid 0, abstained 5, spoiled 0
+  move it closer, 0, 0, 0.0%
+  keep it where it is, 0, 0, 0.0%
+  add a second stop, 0, 0, 0.0%
+plurality, none
+question, How should the village fete handle rain?
+jury, jev-1.13.0, recorded 5, valid 5, abstained 0, spoiled 0
+  carry on in the rain, 0, 0, 0.0%
+  move into the hall, 5, 1, 100.0%
+  postpone by a week, 0, 0, 0.0%
+  cancel outright, 0, 0, 0.0%
+plurality, move into the hall
+standing, 12 questions, 8 pluralities, 8 with the plurality
+model, openai/gpt-6-luna
+question, Should the village library open on Sunday mornings?
+jury, openai/gpt-6-luna, recorded 5, valid 5, abstained 0, spoiled 0
+  open on Sundays, 5, 1, 100.0%
+  stay closed on Sundays, 0, 0, 0.0%
+plurality, open on Sundays
+question, When should the community hall hold its spring clean?
+jury, openai/gpt-6-luna, recorded 5, valid 0, abstained 5, spoiled 0
+  the first Saturday of April, 0, 0, 0.0%
+  the last Saturday of April, 0, 0, 0.0%
+  a weekday evening, 0, 0, 0.0%
+plurality, none
+question, Should the school bake sale take card payments?
+jury, openai/gpt-6-luna, recorded 5, valid 5, abstained 0, spoiled 0
+  cards only, 0, 0, 0.0%
+  cash only, 0, 0, 0.0%
+  both cards and cash, 5, 1, 100.0%
+plurality, both cards and cash
+question, Which night should the book club meet?
+jury, openai/gpt-6-luna, recorded 5, valid 0, abstained 5, spoiled 0
+  Tuesday, 0, 0, 0.0%
+  Wednesday, 0, 0, 0.0%
+  Thursday, 0, 0, 0.0%
+plurality, none
+question, Should the allotment gate be locked at dusk?
+jury, openai/gpt-6-luna, recorded 5, valid 2, abstained 3, spoiled 0
+  lock it at dusk, 2, 1, 100.0%
+  leave it unlocked, 0, 0, 0.0%
+  lock it at nine, 0, 0, 0.0%
+plurality, lock it at dusk
+question, What should the pub quiz do with tied scores?
+jury, openai/gpt-6-luna, recorded 5, valid 5, abstained 0, spoiled 0
+  a tiebreak question, 5, 1, 100.0%
+  share the prize, 0, 0, 0.0%
+  replay the final round, 0, 0, 0.0%
+plurality, a tiebreak question
+question, Should the parish newsletter go out by email instead of print?
+jury, openai/gpt-6-luna, recorded 5, valid 5, abstained 0, spoiled 0
+  email only, 0, 0, 0.0%
+  print only, 0, 0, 0.0%
+  both email and print, 5, 1, 100.0%
+plurality, both email and print
+question, When should the farmers market start in summer?
+jury, openai/gpt-6-luna, recorded 5, valid 2, abstained 3, spoiled 0
+  seven in the morning, 0, 0, 0.0%
+  eight in the morning, 2, 1, 100.0%
+  nine in the morning, 0, 0, 0.0%
+plurality, eight in the morning
+question, Should the scout troop camp by the river or in the woods?
+jury, openai/gpt-6-luna, recorded 5, valid 5, abstained 0, spoiled 0
+  by the river, 0, 0, 0.0%
+  in the woods, 5, 1, 100.0%
+plurality, in the woods
+question, What should the choir sing at the winter concert?
+jury, openai/gpt-6-luna, recorded 5, valid 5, abstained 0, spoiled 0
+  carols only, 0, 0, 0.0%
+  a mix of carols and folk songs, 5, 1, 100.0%
+  folk songs only, 0, 0, 0.0%
+plurality, a mix of carols and folk songs
+question, Should the bus stop move closer to the shops?
+jury, openai/gpt-6-luna, recorded 5, valid 0, abstained 5, spoiled 0
+  move it closer, 0, 0, 0.0%
+  keep it where it is, 0, 0, 0.0%
+  add a second stop, 0, 0, 0.0%
+plurality, none
+question, How should the village fete handle rain?
+jury, openai/gpt-6-luna, recorded 5, valid 4, abstained 1, spoiled 0
+  carry on in the rain, 0, 0, 0.0%
+  move into the hall, 4, 1, 100.0%
+  postpone by a week, 0, 0, 0.0%
+  cancel outright, 0, 0, 0.0%
+plurality, move into the hall
+standing, 12 questions, 9 pluralities, 9 with the plurality
+rolls, 2 juries, 24 blocks, 17 pluralities, 17 with the plurality
+```
+
+The muster command prints the muster reading over one or more recorded poll sets named with labels, question by question in the order the questions first appear across the sets, stating for every question, under each offered answer of the question, the row of that answer in the block of every jury of the question, the count of the valid responses of the question that chose the answer, the count of the juries whose summed count of the answer stands at one or more, and the count of the juries whose block plurality the answer is.
+
+```sh
+grandjury muster pilot examples/pilot full examples/full wave examples/wave
+```
+
+```text
+question, Should the village library open on Sunday mornings?
+answer, open on Sundays
+  jev-1.13.0, 0, 0, 0.0%
+  openai/gpt-6-luna, 10, 1, 100.0%
+muster, 10 responses, 1 juries, 1 pluralities
+answer, stay closed on Sundays
+  jev-1.13.0, 0, 0, 0.0%
+  openai/gpt-6-luna, 0, 0, 0.0%
+muster, 0 responses, 0 juries, 0 pluralities
+...
+musters, 52 questions, 143 answers, 278 juries, 65 pluralities
+```
+
+The margin command prints the margin reading over one or more recorded poll sets named with labels, question by question in the order the questions first appear across the sets, stating for every question the margin by which the pooled plurality of the question stands and, for each jury at the question, the margin by which the plurality of the jury's summed block stands.
+
+```sh
+grandjury margin pilot examples/pilot full examples/full wave examples/wave
+```
+
+```text
+question, Should the village library open on Sunday mornings?
+pool, recorded 20, valid 10, abstained 10, spoiled 0
+plurality, open on Sundays
+margin, 10
+jury, jev-1.13.0, recorded 10, valid 0, abstained 10, spoiled 0
+plurality, none
+margin, not counted
+jury, openai/gpt-6-luna, recorded 10, valid 10, abstained 0, spoiled 0
+plurality, open on Sundays
+margin, 10
+...
+margins, 52 questions, 101 blocks, 65 pluralities, 7 at one
+```
+
+The accord command prints the accord reading over one or more recorded poll sets named with labels, question by question in the order the questions first appear across the sets, stating for every question the standing of each set that asked it, the counts and the pooled plurality and the margin of that set at the question, and whether the sets that hold a plurality at the question name one answer.
+
+```sh
+grandjury accord pilot examples/pilot full examples/full wave examples/wave
+```
+
+```text
+question, Should the village library open on Sunday mornings?
+set, pilot, recorded 10, valid 5, abstained 5, spoiled 0
+plurality, open on Sundays
+margin, 5
+set, wave, recorded 10, valid 5, abstained 5, spoiled 0
+plurality, open on Sundays
+margin, 5
+accord, open on Sundays
+...
+accords, 52 questions, 64 parts, 44 in accord, 8 divided
+```
+
+The standing command prints the standing reading over one or more recorded poll sets named with labels, set by set in the order the sets stand in the input, stating for every set the counts of the set over the whole record, one part per question the set asked with its plurality and its margin, and the standing of the set over the record, the questions it asked and at how many of them it held a plurality and at how many its top counts tied and at how many it held no valid response and at how many its plurality was the accord of the question and at how many it was the pooled plurality of the question.
+
+```sh
+grandjury standing pilot examples/pilot full examples/full wave examples/wave
+```
+
+```text
+set, pilot, recorded 120, valid 73, abstained 47, spoiled 0
+question, Should the village library open on Sunday mornings?
+plurality, open on Sundays
+margin, 5
+question, When should the community hall hold its spring clean?
+plurality, the first Saturday of April
+margin, 5
+question, Should the school bake sale take card payments?
+plurality, both cards and cash
+margin, 10
+```
+
+The answers command prints the answers reading over one or more recorded poll sets named with labels, answer by answer in the order of first offering, stating for every answer one part per question at which it was offered, the count of parts holding it at that question and of those the count standing in accord and the count standing with the pool, and the standing of the answer over the record, the questions at which it was offered and the parts holding it summed over those questions and at how many of those questions the accord of the question names it and at how many the pooled plurality of the question names it.
+
+```sh
+grandjury answers pilot examples/pilot full examples/full wave examples/wave
+```
+
+```text
+answer, open on Sundays
+question, Should the village library open on Sunday mornings?
+held, 2, in accord, 2, with the pool, 2
+standing, 1 questions, 2 parts held, 1 in accord, 1 with the pool
+answer, stay closed on Sundays
+question, Should the village library open on Sunday mornings?
+held, 0, in accord, 0, with the pool, 0
+standing, 1 questions, 0 parts held, 0 in accord, 0 with the pool
+answer, the first Saturday of April
+question, When should the community hall hold its spring clean?
+```
+
+The pairs command prints the pairing reading over one or more recorded poll sets named with labels, set pair by set pair in the order of their sets in the input, stating for every pair of sets one part per question the pair shares, the part of each set at the question in the form of the accord reading and the pairing of the pair at the question, and the standing of the pair over the record, the questions it shares and at how many of them its parts stood agreed and divided and one held and neither held.
+
+```sh
+grandjury pairs pilot examples/pilot full examples/full wave examples/wave
+```
+
+```text
+pair, pilot
+pair, full
+standing, 0 shared, 0 agreed, 0 divided, 0 one holds, 0 neither holds
+pair, pilot
+pair, wave
+question, Should the village library open on Sunday mornings?
+set, pilot, recorded 10, valid 5, abstained 5, spoiled 0
+plurality, open on Sundays
+margin, 5
+set, wave, recorded 10, valid 5, abstained 5, spoiled 0
+plurality, open on Sundays
+margin, 5
+pairing, agreed
+```
+
+The shares command prints the shares reading over one or more recorded poll sets named with labels, set by set in input order, stating for every set one part per question the set asks, the share of the question's valid responses the set holds at it as an exact fraction, the part standing whole where the set holds every valid response of the question and none where it holds none of them and not counted where the question's valid count stands at zero, and the standing of the set over the record, its parts and at how many of them it stood whole and none and not counted.
+
+```sh
+grandjury shares pilot examples/pilot full examples/full wave examples/wave
+```
+
+```text
+set, pilot
+question, Should the village library open on Sunday mornings?
+share, 5 of 10, 1/2
+question, When should the community hall hold its spring clean?
+share, 5 of 11, 5/11
+question, Should the school bake sale take card payments?
+share, 10 of 20, 1/2
+question, Which night should the book club meet?
+share, 4 of 9, 4/9
+question, Should the allotment gate be locked at dusk?
+share, 7 of 14, 1/2
+question, What should the pub quiz do with tied scores?
+share, 10 of 20, 1/2
+```

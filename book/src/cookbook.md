@@ -266,14 +266,15 @@ finish, actual usage 18400 against a last projection of 779294.117647, inside th
 
 ## Reusable GitHub Action (`action.yml`)
 
-`grandjury` ships a root composite `action.yml` so any workflow can install `grandjury` onto `PATH` and run a check or reading in a few lines of YAML. Pin `@v0.2.0` with `version` set to `v0.2.0` to install the SHA-256 verified release archive on Linux and macOS (`x86_64` and `aarch64`, building from Cargo on Windows), or use `@main` (or a full commit SHA when fixed pinning is required) with `version` set to `source` on a runner that already has `rustc` and `cargo` on `PATH`.
+`grandjury` ships a root composite `action.yml` so any workflow can install `grandjury` onto `PATH` and run a check, reading, or policy gate in a few lines of YAML. Pin `@v0.3.0` with `version` set to `v0.3.0` to install the SHA-256 verified release archive on Linux and macOS (`x86_64` and `aarch64`, building from Cargo on Windows), or use `@main` with `version` set to `source` on a runner that already has `rustc` and `cargo` on `PATH`.
 
 ```yaml
-- uses: david-engelmann/grandjury@v0.2.0
+- uses: david-engelmann/grandjury@v0.3.0
   with:
-    version: v0.2.0
-    command: tally
-    target-path: examples/recorded_poll.json
+    version: v0.3.0
+    command: gate
+    target-path: examples/forged-pages/poll-09.json
+    args: --min-valid 6 --min-share 3/4 --require-accord --json
 ```
 
 ```yaml

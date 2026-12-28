@@ -1,0 +1,64 @@
+{
+  "question": "Does release manifest v3.4.0 match the published tarball digest?",
+  "answers": [
+    "authentic",
+    "forged"
+  ],
+  "responses": [
+    {
+      "juror": "alpha-1",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "SHA-256 digest length and prefix verified"
+    },
+    {
+      "juror": "alpha-2",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "archive stem matches version tag"
+    },
+    {
+      "juror": "alpha-3",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "signed manifest footer intact"
+    },
+    {
+      "juror": "beta-1",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "digest matches checksum list entry"
+    },
+    {
+      "juror": "beta-2",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "no unexpected files in archive list"
+    },
+    {
+      "juror": "beta-3",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "low confidence on timestamp timezone",
+      "abstained": true
+    },
+    {
+      "juror": "gamma-1",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "checksum format matches draft spec"
+    },
+    {
+      "juror": "gamma-2",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "provenance attestation matches tag"
+    },
+    {
+      "juror": "gamma-3",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "release notes match manifest"
+    }
+  ]
+}

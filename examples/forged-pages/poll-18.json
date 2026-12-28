@@ -1,0 +1,64 @@
+{
+  "question": "Is the rate-limit policy document internally consistent?",
+  "answers": [
+    "authentic",
+    "forged"
+  ],
+  "responses": [
+    {
+      "juror": "alpha-1",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "burst limit exceeds steady rate cleanly"
+    },
+    {
+      "juror": "alpha-2",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "retry-after header semantics accurate"
+    },
+    {
+      "juror": "alpha-3",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "window units consistent"
+    },
+    {
+      "juror": "beta-1",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "examples match stated formula"
+    },
+    {
+      "juror": "beta-2",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "error code 429 documented"
+    },
+    {
+      "juror": "beta-3",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "client backoff matches cap"
+    },
+    {
+      "juror": "gamma-1",
+      "model": "model-gamma",
+      "answer": "forged",
+      "reason": "confused per-minute and per-second unit"
+    },
+    {
+      "juror": "gamma-2",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "token refill equation matches prose"
+    },
+    {
+      "juror": "gamma-3",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "low confidence on edge case",
+      "abstained": true
+    }
+  ]
+}

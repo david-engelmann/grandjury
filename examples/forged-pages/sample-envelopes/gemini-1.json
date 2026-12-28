@@ -1,0 +1,14 @@
+{
+  "modelVersion": "gemini-synthetic-1",
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\"choice\": \"authentic\", \"confidence\": 0.31, \"probabilities\": {\"authentic\": 0.31, \"forged\": 0.69}}"
+          }
+        ]
+      }
+    }
+  ]
+}

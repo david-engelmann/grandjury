@@ -1,0 +1,64 @@
+{
+  "question": "Is the TLS configuration snippet aligned with modern defaults?",
+  "answers": [
+    "authentic",
+    "forged"
+  ],
+  "responses": [
+    {
+      "juror": "alpha-1",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "pins TLS 1.2 minimum"
+    },
+    {
+      "juror": "alpha-2",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "certificate verification enabled"
+    },
+    {
+      "juror": "alpha-3",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "strong cipher suite listed"
+    },
+    {
+      "juror": "beta-1",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "HTTPS scheme enforced"
+    },
+    {
+      "juror": "beta-2",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "hostname check stays active"
+    },
+    {
+      "juror": "beta-3",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "no insecure fallback flag"
+    },
+    {
+      "juror": "gamma-1",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "matches security baseline doc"
+    },
+    {
+      "juror": "gamma-2",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "timeouts explicitly bounded"
+    },
+    {
+      "juror": "gamma-3",
+      "model": "model-gamma",
+      "answer": "forged",
+      "reason": "low confidence on cipher alias",
+      "abstained": true
+    }
+  ]
+}

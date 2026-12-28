@@ -45,3 +45,17 @@ Grandjury banishes binary floating-point arithmetic from its analytical core.
 ## Auditing Jury Drift Across Waves (`18` Longitudinal Readings)
 
 A single poll tells you what a panel said today, whereas production evaluation requires knowing **why** a verdict moved after a model upgrade or prompt edit. Across seventeen multi-set campaign commands (`census`, `ledger`, `dissent`, `swing`, `minority`, `bench`, `pool`, `aggregate`, `canvass`, `roll`, `muster`, `margin`, `accord`, `standing`, `answers`, `pairs`, and `shares`) plus pairwise `compare`, Grandjury isolates persistent dissenters, tracks plurality swings across waves, and tests whether independent model families actually reach `accord`.
+
+## Empirical Proof, Resisting Forged Pages
+
+Grandjury ships a synthetic offline benchmark under `examples/forged-pages/` (`20` verification tasks split evenly between forged page traps and authentic engineering pages, `180` ballots across `3` synthetic model families with abstentions and spoiled ballots) scored explicitly via `grandjury score` and gated via `grandjury gate` after normalizing multi-route envelopes via `grandjury ingest`.
+
+| Panel | Answered | Correct | Forged Errors | Accuracy on Decided | Total Cost |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `model-alpha` | 20/20 | 16 | 4/10 (40.0%) | 80.0% (`4/5`) | $0.007200 |
+| `model-beta` | 19/20 | 15 | 3/10 (30.0%) | 78.9% (`15/19`) | $0.009000 |
+| `model-gamma` | 19/20 | 16 | 3/10 (30.0%) | 84.2% (`16/19`) | $0.004800 |
+| **Pooled jury** (abstention-first) | 20/20 | 19 | **1/10 (10.0%)** | **95.0% (`19/20`)** | $0.021000 |
+| **Accord jury** (cross-model accord) | 10/20 | 10 | **0/10 (0.0%)** | **100.0% (`1`)** | $0.021000 |
+
+Every individual model falls for 30% to 40% of the forged traps. Pooling abstention-first ballots cuts forged errors to 10.0% (`95.0%` overall accuracy). Requiring cross-model accord achieves **0 forged false acceptances (`100.0%` precision on decided pages)** while escalating contested traps cleanly for human review.

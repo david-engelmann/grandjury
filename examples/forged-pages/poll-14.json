@@ -1,0 +1,63 @@
+{
+  "question": "Does schema file v1 validate against Draft 2020-12 rules?",
+  "answers": [
+    "authentic",
+    "forged"
+  ],
+  "responses": [
+    {
+      "juror": "alpha-1",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "meta schema URI matches Draft 2020-12"
+    },
+    {
+      "juror": "alpha-2",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "required keys match contract"
+    },
+    {
+      "juror": "alpha-3",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "constraints reject newlines"
+    },
+    {
+      "juror": "beta-1",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "object properties typed cleanly"
+    },
+    {
+      "juror": "beta-2",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "const rule matches abstained true"
+    },
+    {
+      "juror": "beta-3",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "uniqueItems set on answers"
+    },
+    {
+      "juror": "gamma-1",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "id URI matches repo raw path"
+    },
+    {
+      "juror": "gamma-2",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "minItems enforces two answers"
+    },
+    {
+      "juror": "gamma-3",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "valid JSON syntax"
+    }
+  ]
+}

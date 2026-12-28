@@ -1,4 +1,4 @@
-.TH GRANDJURY 1 "2026-11-28" "grandjury 0.2.0" "Spectacle Line Manual"
+.TH GRANDJURY 1 "2026-12-28" "grandjury 0.3.0" "Spectacle Line Manual"
 .SH NAME
 grandjury \- Grandjury is a Rust library and command line tool that aggregates recorded answers to a question and prints readings over them.
 .SH SYNOPSIS
@@ -6,19 +6,19 @@ grandjury \- Grandjury is a Rust library and command line tool that aggregates r
 .br
 \fBgrandjury\fR \fICOMMAND\fR \fIARGS\fR ...
 .SH DESCRIPTION
-\fBgrandjury\fR aggregates recorded juror responses to finite-choice questions across model families. It enforces duplicate-juror and spoiled-ballot rules, converts sub-0.5 confidence guesses into explicit abstentions, renders exact rational vote tallies and stadium bars, computes base-10 decimal API spend, and prints nineteen multi-poll and multi-wave agreement, consensus, dissent, and swing readings across twenty-two commands.
+\fBgrandjury\fR aggregates recorded juror responses to finite-choice questions across model families. It enforces duplicate-juror and spoiled-ballot rules, converts sub-0.5 confidence guesses into explicit abstentions, renders exact rational vote tallies and stadium bars, computes base-10 decimal API spend, normalizes multi-route decision envelopes, enforces exact-rational CI policy gates, scores juries against explicit answer keys, and prints nineteen multi-poll and multi-wave agreement, consensus, dissent, and swing readings across twenty-five commands.
 .SH COMMANDS
 .TP
-\fBtally <poll.json>\fR
+\fBtally <poll.json> [--json]\fR
 Print total, valid, spoiled, and abstained counts plus exact answer vote shares.
 .TP
 \fBstadium <poll.json>\fR
 Render ASCII vote bars followed by the wall of juror reasons.
 .TP
-\fBcost <poll.json> <prices.json>\fR
+\fBcost <poll.json> <prices.json> [--json]\fR
 Compute exact base-10 decimal response spend by model and overall.
 .TP
-\fBagreement <poll.json> [<poll2.json> ...]\fR
+\fBagreement <poll.json> [<poll2.json> ...] [--json]\fR
 Measure within-model juror agreement across one or more poll files.
 .TP
 \fBcompare <first_dir> <second_dir>\fR
@@ -26,16 +26,28 @@ Compare plurality stability (held, moved, not counted) across two poll waves.
 .TP
 \fBcensus | ledger | dissent | swing | minority | bench | pool | aggregate | canvass | roll | muster | margin | accord | standing | answers | pairs | shares <label> <dir> ...\fR
 Run the seventeen multi-wave campaign consensus, dissent, turnout, margin, and share readings.
+.TP
+\fBingest <question_spec.json> <envelopes_dir> [--route auto|jev|chat|anthropic|gemini|direct] [--out <poll.json>]\fR
+Normalize recorded decision envelopes into a validated version 1 poll JSON file.
+.TP
+\fBgate <poll.json> [--min-valid N] [--min-margin N] [--min-share R] [--max-abstained N] [--max-spoiled N] [--require-plurality] [--require-accord] [--json]\fR
+Evaluate a poll against exact-rational consensus thresholds. Exits 0 on pass and 3 on policy failure.
+.TP
+\fBscore <poll_or_dir> <answer_key.json> [--prices <prices.json>] [--json]\fR
+Score individual models, the pooled abstention-first jury, and the cross-model accord jury against an explicit answer key.
 .SH EXIT STATUS
 .TP
 \fB0\fR
-Help text printed, or valid poll or wave set loaded and reading printed (including when stdout closes during final flush with 4097 to 8191 bytes buffered under PORT-13).
+Help text printed, valid poll or wave set loaded and reading printed, or policy gate passed (including when stdout closes during final flush with 4097 to 8191 bytes buffered under PORT-13).
 .TP
 \fB1\fR
-Malformed poll, non-UTF-8 file, malformed price table, or set constraint refused with defect lines on stdout, cost precision overflow, or closed stdout write when 8192 or more bytes sit buffered.
+Malformed poll, non-UTF-8 file, malformed price table, invalid answer key, or set constraint refused with defect lines on stdout, cost precision overflow, or closed stdout write when 8192 or more bytes sit buffered.
 .TP
 \fB2\fR
-Missing or odd <label> <dir> pairs, unrecognized option, or unknown subcommand on stderr.
+Missing or odd <label> <dir> pairs, invalid flag value, unrecognized option, or unknown subcommand on stderr.
+.TP
+\fB3\fR
+One or more policy rules failed in \fBgrandjury gate\fR.
 .TP
 \fB120\fR
 Failed stderr stream write, or closed stdout write when 4096 or fewer bytes sit buffered.
@@ -50,10 +62,17 @@ grandjury tally examples/recorded_poll.json
 .RE
 .fi
 .PP
-Compute exact per-model poll cost
+Score the synthetic Forged Pages benchmark
 .nf
 .RS 4
-grandjury cost examples/recorded_poll.json examples/prices.json
+grandjury score examples/forged-pages examples/forged-pages/answer-key.json --prices examples/forged-pages/prices.json
+.RE
+.fi
+.PP
+Gate a unanimous consensus poll
+.nf
+.RS 4
+grandjury gate examples/forged-pages/poll-09.json --min-valid 6 --min-share 3/4 --require-accord
 .RE
 .fi
 .PP

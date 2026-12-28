@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/david-engelmann/grandjury/main/schemas/answer-key.schema.json",
+  "title": "Grandjury Answer Key (v1)",
+  "description": "Explicit ground truth answer key consumed only by grandjury score.",
+  "type": "object",
+  "required": [
+    "entries"
+  ],
+  "properties": {
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "question",
+          "expected"
+        ],
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "not": {
+              "pattern": "[\\r\\n]"
+            }
+          },
+          "expected": {
+            "type": "string",
+            "minLength": 1,
+            "not": {
+              "pattern": "[\\r\\n]"
+            }
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "not": {
+              "pattern": "[\\r\\n]"
+            }
+          }
+        }
+      }
+    }
+  }
+}

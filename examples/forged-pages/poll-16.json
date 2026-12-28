@@ -1,0 +1,64 @@
+{
+  "question": "Does the backup retention guide preserve verifiable restore steps?",
+  "answers": [
+    "authentic",
+    "forged"
+  ],
+  "responses": [
+    {
+      "juror": "alpha-1",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "restore test precedes pruning step"
+    },
+    {
+      "juror": "alpha-2",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "digest check guards recovery archive"
+    },
+    {
+      "juror": "alpha-3",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "retention window clearly stated"
+    },
+    {
+      "juror": "beta-1",
+      "model": "model-beta",
+      "answer": "forged",
+      "reason": "misread dry-run flag as destructive"
+    },
+    {
+      "juror": "beta-2",
+      "model": "model-beta",
+      "answer": "forged",
+      "reason": "flagged retention comment as warning"
+    },
+    {
+      "juror": "beta-3",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "low confidence on cron expression",
+      "abstained": true
+    },
+    {
+      "juror": "gamma-1",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "commands use dry-run safety guard"
+    },
+    {
+      "juror": "gamma-2",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "rollback note explicitly documented"
+    },
+    {
+      "juror": "gamma-3",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "matches ops runbook"
+    }
+  ]
+}

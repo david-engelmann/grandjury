@@ -1,6 +1,6 @@
 [package]
 name = "grandjury"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 description = "Grandjury is a Rust library and command line tool that aggregates recorded answers to a question and prints readings over them."
 license = "MIT"
@@ -48,6 +48,10 @@ path = "rust/src/bin/codepoint_scan.rs"
 [[example]]
 name = "quickstart"
 path = "rust/examples/quickstart.rs"
+
+[[example]]
+name = "forged_pages_gate"
+path = "rust/examples/forged_pages_gate.rs"
 
 # The integration tests live beside the library under rust/tests, so
 # each one is named here with its path rather than discovered from a
@@ -184,7 +188,24 @@ path = "rust/tests/test_shares.rs"
 name = "test_resample"
 path = "rust/tests/test_resample.rs"
 
+[[test]]
+name = "test_ingest"
+path = "rust/tests/test_ingest.rs"
+
+[[test]]
+name = "test_gate"
+path = "rust/tests/test_gate.rs"
+
+[[test]]
+name = "test_score"
+path = "rust/tests/test_score.rs"
+
 [dependencies]
 num-bigint = "0.4"
 num-rational = "0.4"
 num-traits = "0.2"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

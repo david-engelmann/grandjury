@@ -25,6 +25,9 @@ _grandjury() {
     'answers'
     'pairs'
     'shares'
+    'ingest'
+    'gate'
+    'score'
   )
   _arguments -C \
     '(- *)'{-h,--help}'[Print help information]' \

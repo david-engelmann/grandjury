@@ -16,11 +16,11 @@ Measured on Apple Silicon (`cargo build --release --locked`, median wall-clock d
 
 | Metric | Measured Figure | Notes |
 | --- | --- | --- |
-| Release binary size | `928.0 KiB` (`950,288` bytes) | Standalone native executable (`--bin grandjury`) |
+| Release binary size | `905.4 KiB` (`927,136` bytes) | Standalone native executable (`--bin grandjury`) |
 | Benchmark command | `grandjury census` | Full end-to-end CLI invocation |
 | Synthetic workload | 3 poll waves x 50 questions x 20 seats (3,000 juror ballots) | Validated whole before rendering |
-| Median wall-clock time | `31.29 ms` | Median of 9 cold-process runs |
-| Median-derived rate | `95,877 ballots/sec` | Derived from median of 9 cold-process runs |
+| Median wall-clock time | `12.84 ms` | Median of 9 cold-process runs |
+| Median-derived rate | `233,589 ballots/sec` | Derived from median of 9 cold-process runs |
 
 ## Spectacle Line Release Comparison
 
@@ -30,7 +30,7 @@ Measured on Apple Silicon (`cargo build --release --locked`, median wall-clock d
 | `deadheat` | `1188.4 KiB` | `deadheat totals` | 100 series (500 two-lane races, 1,000 attempts) | `20.19 ms` | `24,765 races/sec` |
 | `myriad` | `774.3 KiB` | `myriad lineage` | 10-step lineage x 25 entries (5,000 branches) | `51.98 ms` | `96,191 branches/sec` |
 | `paceghost` | `1161.8 KiB` | `paceghost quartiles` | 10-day meet x 12 runners (3,000 timed reads) | `38.66 ms` | `77,600 reads/sec` |
-| `grandjury` | `928.0 KiB` | `grandjury census` | 3 waves x 50 polls x 20 seats (3,000 ballots) | `31.29 ms` | `95,877 ballots/sec` |
+| `grandjury` | `905.4 KiB` | `grandjury census` | 3 waves x 50 polls x 20 seats (3,000 ballots) | `12.84 ms` | `233,589 ballots/sec` |
 
 ## Resource and Memory Guarantees
 

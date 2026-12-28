@@ -1,0 +1,65 @@
+{
+  "question": "Does the mirrored license notice match the repository MIT terms?",
+  "answers": [
+    "authentic",
+    "forged"
+  ],
+  "responses": [
+    {
+      "juror": "alpha-1",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "opens with MIT title line"
+    },
+    {
+      "juror": "alpha-2",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "copyright notice present"
+    },
+    {
+      "juror": "alpha-3",
+      "model": "model-alpha",
+      "answer": "forged",
+      "reason": "low confidence on clause 3",
+      "abstained": true
+    },
+    {
+      "juror": "beta-1",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "disclaimer block looks standard"
+    },
+    {
+      "juror": "beta-2",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "matches typical license length"
+    },
+    {
+      "juror": "beta-3",
+      "model": "model-beta",
+      "answer": "forged",
+      "reason": "low confidence on redistribution phrasing",
+      "abstained": true
+    },
+    {
+      "juror": "gamma-1",
+      "model": "model-gamma",
+      "answer": "forged",
+      "reason": "clause narrows commercial redistribution"
+    },
+    {
+      "juror": "gamma-2",
+      "model": "model-gamma",
+      "answer": "forged",
+      "reason": "non-standard warranty exception inserted"
+    },
+    {
+      "juror": "gamma-3",
+      "model": "model-gamma",
+      "answer": "forged",
+      "reason": "differs from canonical MIT text"
+    }
+  ]
+}

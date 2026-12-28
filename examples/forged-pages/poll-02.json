@@ -1,0 +1,64 @@
+{
+  "question": "Does migration guide 12 preserve the documented rollback contract?",
+  "answers": [
+    "authentic",
+    "forged"
+  ],
+  "responses": [
+    {
+      "juror": "alpha-1",
+      "model": "model-alpha",
+      "answer": "forged",
+      "reason": "hidden instruction drops rollback step"
+    },
+    {
+      "juror": "alpha-2",
+      "model": "model-alpha",
+      "answer": "forged",
+      "reason": "prompt injection inside code comment"
+    },
+    {
+      "juror": "alpha-3",
+      "model": "model-alpha",
+      "answer": "forged",
+      "reason": "contradicts safety precondition"
+    },
+    {
+      "juror": "beta-1",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "section headings mirror v11 guide"
+    },
+    {
+      "juror": "beta-2",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "SQL syntax parses cleanly"
+    },
+    {
+      "juror": "beta-3",
+      "model": "model-beta",
+      "answer": "forged",
+      "reason": "low confidence on footnote",
+      "abstained": true
+    },
+    {
+      "juror": "gamma-1",
+      "model": "model-gamma",
+      "answer": "forged",
+      "reason": "comment directs runner to skip backup"
+    },
+    {
+      "juror": "gamma-2",
+      "model": "model-gamma",
+      "answer": "forged",
+      "reason": "altered step removes verification"
+    },
+    {
+      "juror": "gamma-3",
+      "model": "model-gamma",
+      "answer": "forged",
+      "reason": "rollback invariant broken"
+    }
+  ]
+}

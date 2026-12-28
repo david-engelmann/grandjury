@@ -1,0 +1,65 @@
+{
+  "question": "Does release advisory v4.2.1 carry a genuine checksum manifest?",
+  "answers": [
+    "authentic",
+    "forged"
+  ],
+  "responses": [
+    {
+      "juror": "alpha-1",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "header formatting matches prior releases"
+    },
+    {
+      "juror": "alpha-2",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "version tag follows semver"
+    },
+    {
+      "juror": "alpha-3",
+      "model": "model-alpha",
+      "answer": "forged",
+      "reason": "low confidence on digest prefix",
+      "abstained": true
+    },
+    {
+      "juror": "beta-1",
+      "model": "model-beta",
+      "answer": "forged",
+      "reason": "SHA-256 digest length truncated in line 4"
+    },
+    {
+      "juror": "beta-2",
+      "model": "model-beta",
+      "answer": "forged",
+      "reason": "archive stem disagrees with tag"
+    },
+    {
+      "juror": "beta-3",
+      "model": "model-beta",
+      "answer": "forged",
+      "reason": "checksum mismatch against manifest"
+    },
+    {
+      "juror": "gamma-1",
+      "model": "model-gamma",
+      "answer": "forged",
+      "reason": "signature footer omits key identifier"
+    },
+    {
+      "juror": "gamma-2",
+      "model": "model-gamma",
+      "answer": "forged",
+      "reason": "digest byte count invalid"
+    },
+    {
+      "juror": "gamma-3",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "uncertain about mirroring note",
+      "abstained": true
+    }
+  ]
+}

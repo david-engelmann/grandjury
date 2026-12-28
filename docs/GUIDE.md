@@ -4,16 +4,16 @@ Grandjury is a Rust library and command line tool that aggregates recorded answe
 
 ## Installation
 
-### Prebuilt release binary on Linux and macOS (`v0.2.0`)
+### Prebuilt release binary on Linux and macOS (`v0.3.0`)
 
-Download the `v0.2.0` GitHub Release archive for Linux (`x86_64-unknown-linux-gnu` or `aarch64-unknown-linux-gnu`) or macOS (`x86_64-apple-darwin` or `aarch64-apple-darwin`), verify its digest against `SHA256SUMS`, and install `grandjury` into `${GRANDJURY_INSTALL_DIR:-$HOME/.local/bin}`.
+Download the `v0.3.0` GitHub Release archive for Linux (`x86_64-unknown-linux-gnu` or `aarch64-unknown-linux-gnu`) or macOS (`x86_64-apple-darwin` or `aarch64-apple-darwin`), verify its digest against `SHA256SUMS`, and install `grandjury` into `${GRANDJURY_INSTALL_DIR:-$HOME/.local/bin}`.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/david-engelmann/grandjury/main/install.sh | sh -s -- --version v0.2.0
+curl -fsSL https://raw.githubusercontent.com/david-engelmann/grandjury/main/install.sh | sh -s -- --version v0.3.0
 export PATH="${GRANDJURY_INSTALL_DIR:-$HOME/.local/bin}:$PATH"
 ```
 
-Pass `--to <DIR>` to install into another directory, or omit `-s -- --version v0.2.0` to track the latest GitHub Release.
+Pass `--to <DIR>` to install into another directory, or omit `-s -- --version v0.3.0` to track the latest GitHub Release.
 
 ### Build from source (Rust `1.88.0` or newer)
 
@@ -62,18 +62,26 @@ grandjury shares pilot examples/pilot full examples/full wave examples/wave
 - **Automatic sub-`0.5` confidence abstention (`GJ-5`).** When `grandjury::seats` ingests raw LLM envelopes, any decision with `confidence < 0.5` is recorded with `"abstained": true` so uncertain seats abstain cleanly instead of injecting low-confidence guesses into pluralities.
 - **Sequential wave directories (`GJ-10`, `GJ-12`).** Multi-poll directory commands read `poll-01.json`, `poll-02.json`, ... sequentially in each directory and stop at the first gap. Always number poll files consecutively starting at `poll-01.json`.
 
-## Command Reference Matrix (22 Commands)
+## Command Reference Matrix (25 Commands)
 
-All six version 1 JSON formats (`poll`, `prices`, `questions`, envelopes, `run_record`, and `incident`) and directory layouts stand documented in [../FORMATS.md](../FORMATS.md).
+All seven version 1 JSON formats (`poll`, `prices`, `questions`, envelopes, `run_record`, `incident`, and `answer_key`) and directory layouts stand documented in [../FORMATS.md](../FORMATS.md).
 
 ### Poll-file commands (4 commands)
 
 | Command | Arguments | Purpose |
 | --- | --- | --- |
-| `tally` | `<poll.json>` | Total responses, `valid` / `spoiled` / `abstained` counts, and valid vote percentages per offered answer |
+| `tally` | `<poll.json> [--json]` | Total responses, `valid` / `spoiled` / `abstained` counts, and valid vote percentages per offered answer |
 | `stadium` | `<poll.json>` | Horizontal `#` bar chart (`MAX_BAR = 40`), `wall of reasons`, and `abstained` / `spoiled` counts (`GJ-3`) |
-| `cost` | `<poll.json> <prices.json>` | Per-model response counts and exact decimal dollar spend from flat per-response prices (`GJ-4`) |
-| `agreement` | `<poll.json> [<poll2.json> ...]` | Breakdown by `model` jury across one or more poll files showing per-model shares and pluralities (`GJ-8`) |
+| `cost` | `<poll.json> <prices.json> [--json]` | Per-model response counts and exact decimal dollar spend from flat per-response prices (`GJ-4`) |
+| `agreement` | `<poll.json> [<poll2.json> ...] [--json]` | Breakdown by `model` jury across one or more poll files showing per-model shares and pluralities (`GJ-8`) |
+
+### Ingestion, gating, and scoring commands (3 commands)
+
+| Command | Arguments | Purpose |
+| --- | --- | --- |
+| `ingest` | `<question_spec.json> <envelopes_dir> [--route ROUTE] [--out FILE]` | Normalize Jev, OpenAI chat, Anthropic Messages, Gemini `generateContent`, or direct envelopes into a validated v1 poll JSON (`LAUNCH-2`) |
+| `gate` | `<poll.json> [--min-valid N] [--min-margin N] [--min-share R] [--max-abstained N] [--max-spoiled N] [--require-plurality] [--require-accord] [--json]` | Enforce exact-rational consensus policies in CI. Exits `0` on pass, `3` on policy failure, `1` on invalid input, `2` on usage error (`LAUNCH-3`) |
+| `score` | `<poll_or_dir> <answer_key.json> [--prices FILE] [--json]` | Compare single models, pooled abstention-first jury, and cross-model accord jury against an explicit answer key (`LAUNCH-4`) |
 
 ### Two-wave directory comparison (1 command)
 
@@ -96,4 +104,4 @@ In production multi-agent workflows where discrete classification or triage deci
 
 1. **Dispatch discrete rubric ballots.** Send the same structured question and offered `answers` (`["approve", "escalate", "reject"]`) to 3 to 5 independent seats across distinct model families.
 2. **Normalize envelopes with confidence abstention.** Parse raw route envelopes through `grandjury::seats` into a version 1 `poll.json` file so seats with `confidence < 0.5` record `"abstained": true` automatically (and never emit `"abstained": false`).
-3. **Gate automation on consensus, margin, and cost.** Run `grandjury tally poll.json`, `grandjury agreement poll.json`, `grandjury cost poll.json prices.json`, and (across waves) `grandjury accord` and `grandjury minority`. Auto-execute items where sets or model juries agree with a clear margin, and route `divided` items to human review with the dissenting jurors' exact `reason` lines attached.
+3. **Gate automation on consensus, margin, and cost.** Run `grandjury gate poll.json --min-valid 3 --min-share 3/4 --require-accord --json` to exit `0` when the panel agrees and `3` when contested items must route to human review, then run `grandjury stadium poll.json` to inspect the jurors' exact `reason` lines attached to each option. Use `grandjury score` with an explicit answer key to benchmark accuracy and cost per correct verdict offline.
