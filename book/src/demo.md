@@ -4,7 +4,7 @@
   <img alt="grandjury recorded terminal session" src="media/money-shot.gif" width="840">
 </p>
 
-The animation at [media/money-shot.gif](media/money-shot.gif) is rendered directly from [media/demo.cast](media/demo.cast), a headless recording of [media/demo-session.sh](media/demo-session.sh) running the compiled `grandjury` binary over the synthetic fixtures under `examples/`. Every report line in the frame was printed by `grandjury` during the recording. Nothing in the output is composed by hand.
+The animation at [media/money-shot.gif](media/money-shot.gif) is rendered directly from [demo.cast](https://github.com/david-engelmann/grandjury/blob/main/docs/media/demo.cast), a headless recording of [demo-session.sh](https://github.com/david-engelmann/grandjury/blob/main/docs/media/demo-session.sh) running the compiled `grandjury` binary over the synthetic fixtures under `examples/`. Every report line in the frame was printed by `grandjury` during the recording. Nothing in the output is composed by hand.
 
 The session runs three commands.
 

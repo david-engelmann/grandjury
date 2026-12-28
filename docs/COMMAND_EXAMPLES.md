@@ -1,6 +1,6 @@
 # Command Output Examples
 
-Full captured output transcripts for the twenty-two baseline descriptive readings over the synthetic village-library poll sets under `examples/`. See [../README.md](../README.md) for the Forged Pages benchmark, `ingest`, `gate`, `score`, and `--json` quickstart.
+Captured output examples and excerpts for the twenty-two baseline descriptive readings over the synthetic village-library poll sets under `examples/`. Complete output files live under `examples/*-golden.txt`. See [../README.md](../README.md) for the Forged Pages benchmark, `ingest`, `gate`, `score`, and `--json` quickstart.
 
 Each file loads whole or not at all. A malformed poll yields no reading, and its loader names every malformed field it finds. A response naming an answer that was not offered is counted as spoiled and reported apart from the tally of the offered answers. The polls under examples were recorded in earlier rounds from two decision model routes under stated caps, and they stand committed as fixtures with their raw envelopes and their run records.
 

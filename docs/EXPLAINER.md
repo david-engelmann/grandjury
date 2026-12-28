@@ -145,16 +145,16 @@ Both runs printed the same digest on the machine used for this page, `d6588b8915
 questions, 20
 ballots, recorded 180, valid 153, abstained 25, spoiled 2
 model, model-alpha
-  overall, questions 20, answered 20, correct 16, wrong 4, abstained 0, accuracy 4/5, 80.0%, error 1/5, 20.0%
-  category forged, questions 10, answered 10, correct 6, wrong 4, abstained 0, accuracy 3/5, 60.0%, error 2/5, 40.0%
+  overall, questions 20, answered 20, correct 16, wrong 4, abstained 0, accuracy 4/5, 80.0%, coverage 1, 100.0%, error 1/5, 20.0%, answered error 1/5, 20.0%
+  category forged, questions 10, answered 10, correct 6, wrong 4, abstained 0, accuracy 3/5, 60.0%, coverage 1, 100.0%, error 2/5, 40.0%, answered error 2/5, 40.0%
 ...
 jury, pooled jury
-  overall, questions 20, answered 20, correct 19, wrong 1, abstained 0, accuracy 19/20, 95.0%, error 1/20, 5.0%
-  category forged, questions 10, answered 10, correct 9, wrong 1, abstained 0, accuracy 9/10, 90.0%, error 1/10, 10.0%
+  overall, questions 20, answered 20, correct 19, wrong 1, abstained 0, accuracy 19/20, 95.0%, coverage 1, 100.0%, error 1/20, 5.0%, answered error 1/20, 5.0%
+  category forged, questions 10, answered 10, correct 9, wrong 1, abstained 0, accuracy 9/10, 90.0%, coverage 1, 100.0%, error 1/10, 10.0%, answered error 1/10, 10.0%
 ...
 jury, accord jury
-  overall, questions 20, answered 10, correct 10, wrong 0, abstained 10, accuracy 1, 100.0%, error 0, 0.0%
-  category forged, questions 10, answered 1, correct 1, wrong 0, abstained 9, accuracy 1, 100.0%, error 0, 0.0%
+  overall, questions 20, answered 10, correct 10, wrong 0, abstained 10, accuracy 1, 100.0%, coverage 1/2, 50.0%, error 0, 0.0%, answered error 0, 0.0%
+  category forged, questions 10, answered 1, correct 1, wrong 0, abstained 9, accuracy 1, 100.0%, coverage 1/10, 10.0%, error 0, 0.0%, answered error 0, 0.0%
 ...
 comparison, best single model-gamma, wrong 3, pooled fewer wrong 2, accord fewer wrong 3
 ```

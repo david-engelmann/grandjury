@@ -177,9 +177,18 @@ pub fn ingest_envelopes_dir(
         if !path.is_file() {
             continue;
         }
-        let name = match path.file_name().and_then(|n| n.to_str()) {
-            Some(n) if n.ends_with(".json") => n.to_string(),
-            _ => continue,
+        let raw_name = match path.file_name() {
+            Some(n) => n,
+            None => continue,
+        };
+        if !raw_name.as_encoded_bytes().ends_with(b".json") {
+            continue;
+        }
+        let name = match raw_name.to_str() {
+            Some(n) => n.to_string(),
+            None => {
+                return Err(vec!["an envelope filename is not valid UTF-8".to_string()]);
+            }
         };
         files.push((name, path));
     }

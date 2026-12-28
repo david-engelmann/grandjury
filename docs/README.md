@@ -27,7 +27,7 @@ Grandjury is a Rust library and command line tool that aggregates recorded answe
 | [EXPLAINER.md](EXPLAINER.md) | The problem, the mechanism, and reproducible results with captured output |
 | [FAQ.md](FAQ.md) | Scope boundaries, exit codes (`0`, `1`, `2`, `120`), determinism, and troubleshooting |
 | [DEMO.md](DEMO.md) | How the terminal demo is recorded from real `grandjury` runs and rendered as a GIF |
-| [COMMAND_EXAMPLES.md](COMMAND_EXAMPLES.md) | Full captured output transcripts for all twenty-two baseline descriptive readings |
+| [COMMAND_EXAMPLES.md](COMMAND_EXAMPLES.md) | Captured output examples and excerpts for all twenty-two baseline descriptive readings |
 | [../FORMATS.md](../FORMATS.md) | Normative version 1 JSON and text input schemas, field rules, and minimal examples |
 | [../examples/README.md](../examples/README.md) | Tour of the synthetic example fixtures, Forged Pages benchmark, golden outputs, and `examples/verify.sh` |
 | [../rust/examples/quickstart.rs](../rust/examples/quickstart.rs) | Runnable in-memory Rust library quickstart (`cargo run --example quickstart`) |

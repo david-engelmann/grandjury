@@ -263,3 +263,87 @@ fn gate_refuses_empty_poll_and_single_model_accord_and_checks_exact_share() {
     .unwrap();
     assert!(!fail_two_thirds.passed);
 }
+
+#[test]
+fn gate_checks_exact_equality_boundaries_for_every_count_threshold() {
+    // valid=4 (a=3, b=1 -> margin=2), abstained=1, spoiled=1
+    let poll = Poll::new(
+        "Boundary test?",
+        &["a", "b"],
+        vec![
+            Response::new("j1", "m1", "a", "r1"),
+            Response::new("j2", "m2", "a", "r2"),
+            Response::new("j3", "m1", "a", "r3"),
+            Response::new("j4", "m2", "b", "r4"),
+            Response::abstained("j5", "m3", "b", "unsure"),
+            Response::new("j6", "m3", "invalid", "bad"),
+        ],
+    );
+    let exact_policy = GatePolicy {
+        min_valid: Some(4),
+        min_margin: Some(2),
+        min_share: parse_exact_share("3/4"),
+        max_abstained: Some(1),
+        max_spoiled: Some(1),
+        require_plurality: true,
+        require_accord: false,
+    };
+    let exact_report = evaluate_gate(&poll, &exact_policy).unwrap();
+    assert!(exact_report.passed, "failures: {:?}", exact_report.failures);
+
+    let fail_valid = evaluate_gate(
+        &poll,
+        &GatePolicy {
+            min_valid: Some(5),
+            ..exact_policy.clone()
+        },
+    )
+    .unwrap();
+    assert!(!fail_valid.passed);
+    assert!(fail_valid
+        .failures
+        .iter()
+        .any(|f| f.contains("min-valid 5")));
+
+    let fail_margin = evaluate_gate(
+        &poll,
+        &GatePolicy {
+            min_margin: Some(3),
+            ..exact_policy.clone()
+        },
+    )
+    .unwrap();
+    assert!(!fail_margin.passed);
+    assert!(fail_margin
+        .failures
+        .iter()
+        .any(|f| f.contains("min-margin 3")));
+
+    let fail_abstained = evaluate_gate(
+        &poll,
+        &GatePolicy {
+            max_abstained: Some(0),
+            ..exact_policy.clone()
+        },
+    )
+    .unwrap();
+    assert!(!fail_abstained.passed);
+    assert!(fail_abstained
+        .failures
+        .iter()
+        .any(|f| f.contains("max-abstained 0")));
+
+    let fail_spoiled = evaluate_gate(
+        &poll,
+        &GatePolicy {
+            max_spoiled: Some(0),
+            ..exact_policy
+        },
+    )
+    .unwrap();
+    assert!(!fail_spoiled.passed);
+    assert!(fail_spoiled
+        .failures
+        .iter()
+        .any(|f| f.contains("max-spoiled 0")));
+}

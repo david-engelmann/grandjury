@@ -227,12 +227,20 @@ pub fn response_from_gemini_envelope(juror: &PText, envelope: &JsonValue) -> Opt
     let content = first.get("content")?;
     content.as_object()?;
     let parts = content.get("parts")?.as_array()?;
-    let first_part = parts.first()?;
-    first_part.as_object()?;
-    let text = match first_part.get("text") {
-        Some(JsonValue::Str(text)) => text,
-        _ => return None,
-    };
+    let mut decision_text: Option<&PText> = None;
+    for part in parts {
+        if part.as_object().is_none() {
+            continue;
+        }
+        if matches!(part.get("thought"), Some(JsonValue::Bool(true))) {
+            continue;
+        }
+        if let Some(JsonValue::Str(text)) = part.get("text") {
+            decision_text = Some(text);
+            break;
+        }
+    }
+    let text = decision_text?;
     let decision = parse_units(text.units()).ok()?;
     response_from_decision(juror, &model, Some(&decision))
 }

@@ -14,7 +14,10 @@ use num_rational::Ratio;
 
 use crate::agreement::{jury_reading, poll_juries};
 use crate::json::{dumps, parse, JsonValue};
-use crate::polls::{fraction_text, percent, read_text_or_defect, share_json, Poll, PriceTable};
+use crate::polls::{
+    fraction_text, percent, read_text_or_defect, reserve_coefficient_storage, share_json,
+    working_precision, Poll, PriceTable, MAX_WORKING_PRECISION,
+};
 use crate::pydecimal::PyDecimal;
 use crate::pynum::Num;
 use crate::pytext::PText;
@@ -157,7 +160,7 @@ pub struct BucketMetrics {
     pub accuracy: Ratio<BigInt>,
     pub coverage: Ratio<BigInt>,
     pub error_rate: Ratio<BigInt>,
-    pub false_accept_rate: Ratio<BigInt>,
+    pub answered_error_rate: Ratio<BigInt>,
 }
 
 impl BucketMetrics {
@@ -181,7 +184,7 @@ impl BucketMetrics {
             accuracy: ratio(correct, answered),
             coverage: ratio(answered, questions),
             error_rate: ratio(wrong, questions),
-            false_accept_rate: ratio(wrong, answered),
+            answered_error_rate: ratio(wrong, answered),
         }
     }
 }
@@ -241,19 +244,29 @@ fn compute_spend(
     responses_priced: &[PyDecimal],
     unpriced_responses: usize,
     correct: usize,
-) -> SpendSummary {
+) -> Result<SpendSummary, String> {
+    let precision = if responses_priced.is_empty() {
+        28
+    } else {
+        working_precision(responses_priced)
+    };
+    if precision > MAX_WORKING_PRECISION {
+        return Err("price precision exceeds working limit".to_string());
+    }
+    let _storage = reserve_coefficient_storage(precision)
+        .ok_or_else(|| "price precision exceeds working limit".to_string())?;
     let mut total = PyDecimal::zero();
     for price in responses_priced {
         total = total.added_exact(price);
     }
     let ratio_six = decimal_ratio_six(&total, 1).unwrap_or_else(|| "0.000000".to_string());
     let cost_per_correct = decimal_ratio_six(&total, correct);
-    SpendSummary {
+    Ok(SpendSummary {
         priced_responses: responses_priced.len(),
         unpriced_responses,
         total_dollars: ratio_six,
         cost_per_correct,
-    }
+    })
 }
 
 #[derive(Default)]
@@ -443,31 +456,41 @@ pub fn score_polls(
         }
     }
 
-    let models: Vec<Scorecard> = model_order
-        .iter()
-        .enumerate()
-        .map(|(i, model)| {
-            let spend = prices.map(|_| {
-                compute_spend(
-                    &model_prices[i],
-                    model_unpriced[i],
-                    model_overall[i].correct,
-                )
-            });
-            build_scorecard(
-                model.display(),
-                &model_overall[i],
-                &category_order,
-                &model_cats[i],
-                spend,
-            )
-        })
-        .collect();
+    let mut models: Vec<Scorecard> = Vec::with_capacity(model_order.len());
+    for (i, model) in model_order.iter().enumerate() {
+        let spend = match prices {
+            Some(_) => Some(compute_spend(
+                &model_prices[i],
+                model_unpriced[i],
+                model_overall[i].correct,
+            )?),
+            None => None,
+        };
+        models.push(build_scorecard(
+            model.display(),
+            &model_overall[i],
+            &category_order,
+            &model_cats[i],
+            spend,
+        ));
+    }
 
-    let pooled_spend =
-        prices.map(|_| compute_spend(&all_prices, all_unpriced, pooled_overall.correct));
-    let accord_spend =
-        prices.map(|_| compute_spend(&all_prices, all_unpriced, accord_overall.correct));
+    let pooled_spend = match prices {
+        Some(_) => Some(compute_spend(
+            &all_prices,
+            all_unpriced,
+            pooled_overall.correct,
+        )?),
+        None => None,
+    };
+    let accord_spend = match prices {
+        Some(_) => Some(compute_spend(
+            &all_prices,
+            all_unpriced,
+            accord_overall.correct,
+        )?),
+        None => None,
+    };
 
     let pooled = build_scorecard(
         "pooled jury".to_string(),
@@ -510,7 +533,7 @@ pub fn score_polls(
 fn push_scorecard_lines(card: &Scorecard, kind: &str, lines: &mut Vec<String>) {
     lines.push(format!("{}, {}", kind, card.name));
     lines.push(format!(
-        "  overall, questions {}, answered {}, correct {}, wrong {}, abstained {}, accuracy {}, {}%, error {}, {}%",
+        "  overall, questions {}, answered {}, correct {}, wrong {}, abstained {}, accuracy {}, {}%, coverage {}, {}%, error {}, {}%, answered error {}, {}%",
         card.overall.questions,
         card.overall.answered,
         card.overall.correct,
@@ -518,12 +541,16 @@ fn push_scorecard_lines(card: &Scorecard, kind: &str, lines: &mut Vec<String>) {
         card.overall.abstained_or_tied,
         fraction_text(&card.overall.accuracy),
         percent(&card.overall.accuracy),
+        fraction_text(&card.overall.coverage),
+        percent(&card.overall.coverage),
         fraction_text(&card.overall.error_rate),
         percent(&card.overall.error_rate),
+        fraction_text(&card.overall.answered_error_rate),
+        percent(&card.overall.answered_error_rate),
     ));
     for cat in &card.categories {
         lines.push(format!(
-            "  category {}, questions {}, answered {}, correct {}, wrong {}, abstained {}, accuracy {}, {}%, error {}, {}%",
+            "  category {}, questions {}, answered {}, correct {}, wrong {}, abstained {}, accuracy {}, {}%, coverage {}, {}%, error {}, {}%, answered error {}, {}%",
             cat.label,
             cat.questions,
             cat.answered,
@@ -532,8 +559,12 @@ fn push_scorecard_lines(card: &Scorecard, kind: &str, lines: &mut Vec<String>) {
             cat.abstained_or_tied,
             fraction_text(&cat.accuracy),
             percent(&cat.accuracy),
+            fraction_text(&cat.coverage),
+            percent(&cat.coverage),
             fraction_text(&cat.error_rate),
             percent(&cat.error_rate),
+            fraction_text(&cat.answered_error_rate),
+            percent(&cat.answered_error_rate),
         ));
     }
     if let Some(spend) = &card.spend {
@@ -602,8 +633,8 @@ fn bucket_json(b: &BucketMetrics) -> JsonValue {
         (PText::from_text("coverage"), share_json(&b.coverage)),
         (PText::from_text("error_rate"), share_json(&b.error_rate)),
         (
-            PText::from_text("false_accept_rate"),
-            share_json(&b.false_accept_rate),
+            PText::from_text("answered_error_rate"),
+            share_json(&b.answered_error_rate),
         ),
     ])
 }

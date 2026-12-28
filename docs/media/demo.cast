@@ -1,4 +1,4 @@
-{"version":3,"term":{"cols":118,"rows":28},"timestamp":1798474843,"idle_time_limit":4.0,"command":"env -i TERM=xterm-256color PATH=/Users/david/personal/spectacle/grandjury/target/release:/usr/bin:/bin bash docs/media/demo-session.sh","title":"grandjury v0.3.0 demo","env":{"TERM":"xterm-256color"}}
+{"version": 3, "term": {"cols": 118, "rows": 28}, "timestamp": 1798474843, "idle_time_limit": 4.0, "command": "env -i TERM=xterm-256color PATH=\"$PWD/target/release:/usr/bin:/bin\" bash docs/media/demo-session.sh", "title": "grandjury v0.3.0 demo", "env": {"TERM": "xterm-256color"}}
 [0.034, "o", "\u001b[1;33m$\u001b[0m g"]
 [0.035, "o", "r"]
 [0.038, "o", "a"]

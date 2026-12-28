@@ -85,15 +85,16 @@ fn ingest_dir_skips_failed_envelopes_and_emits_valid_poll() {
     );
     let env_dir = scratch.path.join("envelopes");
     std::fs::create_dir_all(&env_dir).unwrap();
+    // Write out of lexicographic order to pin deterministic sorted output.
     std::fs::write(
-        env_dir.join("01-good.json"),
-        r#"{"model": "direct-m", "choice": "forged", "confidence": 0.9, "probabilities": {"forged": 0.9, "authentic": 0.1}}"#,
+        env_dir.join("03-abstain.json"),
+        r#"{"model": "direct-m", "choice": "authentic", "confidence": 0.2, "probabilities": {"authentic": 0.2, "forged": 0.8}}"#,
     )
     .unwrap();
     std::fs::write(env_dir.join("02-broken.json"), "not json at all").unwrap();
     std::fs::write(
-        env_dir.join("03-abstain.json"),
-        r#"{"model": "direct-m", "choice": "authentic", "confidence": 0.2, "probabilities": {"authentic": 0.2, "forged": 0.8}}"#,
+        env_dir.join("01-good.json"),
+        r#"{"model": "direct-m", "choice": "forged", "confidence": 0.9, "probabilities": {"forged": 0.9, "authentic": 0.1}}"#,
     )
     .unwrap();
 
@@ -105,6 +106,20 @@ fn ingest_dir_skips_failed_envelopes_and_emits_valid_poll() {
     assert_eq!(report.abstained, 1);
     assert_eq!(report.failed, 1);
     assert_eq!(report.failed_files, vec!["02-broken.json".to_string()]);
+    let jurors: Vec<String> = report
+        .poll
+        .responses
+        .iter()
+        .map(|r| r.juror.display())
+        .collect();
+    assert_eq!(jurors, vec!["01-good", "03-abstain"]);
+
+    let (stdout, stderr, code) = run_cli(&["ingest", &path_arg(&spec_path), &path_arg(&env_dir)]);
+    assert_eq!(code, 0);
+    assert!(stderr.contains("failed file, 02-broken.json"));
+    let (cli_poll, cli_defects) = load_poll_text(&stdout);
+    assert!(cli_defects.is_empty());
+    assert_eq!(cli_poll.unwrap(), report.poll);
 
     let json = render_poll_json(&report.poll);
     let (roundtrip, rt_defects) = load_poll_text(&json);
@@ -173,4 +188,51 @@ fn ingest_explicit_route_skips_mismatched_and_handles_missing_dir_and_bad_utf8()
     let (out, _, code) = run_cli(&["ingest", &path_arg(&bad_utf8), &path_arg(&env_dir)]);
     assert_eq!(code, 1);
     assert!(out.contains("defect file is not valid UTF-8"));
+
+    let (_, err, flag_code) = run_cli(&[
+        "ingest",
+        &path_arg(&spec_path),
+        &path_arg(&env_dir),
+        "--out",
+        "--route",
+    ]);
+    assert_eq!(flag_code, 2);
+    assert!(err.contains("argument --out: expected one argument"));
+}
+
+#[test]
+fn gemini_envelope_skips_thought_parts() {
+    let gemini = parse(
+        r#"{"modelVersion": "gemini-think", "candidates": [{"content": {"parts": [{"thought": true, "text": "internal reasoning"}, {"text": "{\"choice\": \"forged\", \"confidence\": 0.8, \"probabilities\": {\"forged\": 0.8, \"authentic\": 0.2}}"}]}}]}"#,
+    )
+    .unwrap();
+    let res = response_from_gemini_envelope(&PText::from("g-think"), &gemini).unwrap();
+    assert_eq!(res.model.to_string(), "gemini-think");
+    assert_eq!(res.answer.to_string(), "forged");
+    assert!(!res.abstained);
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn ingest_dir_refuses_non_utf8_json_filename() {
+    use std::ffi::OsStr;
+    use std::os::unix::ffi::OsStrExt;
+
+    let scratch = TempDir::new("ingest-non-utf8-name");
+    let spec_path = scratch.write(
+        "question.json",
+        r#"{"question": "Check?", "answers": ["yes", "no"]}"#,
+    );
+    let env_dir = scratch.path.join("envs");
+    std::fs::create_dir_all(&env_dir).unwrap();
+    let bad_name = OsStr::from_bytes(b"bad-\xff.json");
+    std::fs::write(env_dir.join(bad_name), r#"{}"#).unwrap();
+
+    let (spec, defects) = load_question_spec_file(&spec_path);
+    assert!(defects.is_empty());
+    let err = ingest_envelopes_dir(&spec.unwrap(), &env_dir, Route::Auto).unwrap_err();
+    assert_eq!(
+        err,
+        vec!["an envelope filename is not valid UTF-8".to_string()]
+    );
 }

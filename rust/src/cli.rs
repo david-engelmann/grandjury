@@ -2354,13 +2354,21 @@ fn next_flag_value<'a>(
     index: &mut usize,
 ) -> Result<&'a PText, Outcome> {
     *index += 1;
-    args.get(*index).ok_or_else(|| {
+    let value = args.get(*index).ok_or_else(|| {
         usage_error(
             spec,
             columns,
             &format!("argument {}: expected one argument", flag),
         )
-    })
+    })?;
+    if text_is(value, "--") || is_option_like(value) {
+        return Err(usage_error(
+            spec,
+            columns,
+            &format!("argument {}: expected one argument", flag),
+        ));
+    }
+    Ok(value)
 }
 
 fn command_ingest(args: &[PText], top_extras: Vec<PText>, columns: usize) -> Outcome {
@@ -2488,7 +2496,13 @@ fn command_ingest(args: &[PText], top_extras: Vec<PText>, columns: usize) -> Out
         }
         return Outcome::plain(lines, 0);
     }
-    Outcome::plain(rendered.lines().map(|line| line.to_string()).collect(), 0)
+    let mut outcome = Outcome::plain(rendered.lines().map(|line| line.to_string()).collect(), 0);
+    for file in &report.failed_files {
+        outcome
+            .stderr
+            .extend_from_slice(format!("failed file, {}\n", file).as_bytes());
+    }
+    outcome
 }
 
 fn command_gate(args: &[PText], top_extras: Vec<PText>, columns: usize) -> Outcome {

@@ -132,7 +132,7 @@ fn score_refuses_duplicate_questions_missing_keys_and_bad_prices() {
 }
 
 #[test]
-fn cli_score_json_reports_exact_cost_per_correct_and_false_accept_rate() {
+fn cli_score_json_reports_exact_cost_per_correct_and_answered_error_rate() {
     let dir = examples().join("forged-pages");
     let (stdout, stderr, code) = run_cli(&[
         "score",
@@ -153,16 +153,72 @@ fn cli_score_json_reports_exact_cost_per_correct_and_false_accept_rate() {
         },
         Some("0.001105".to_string())
     );
-    let far = pooled
+    let pooled_aer = pooled
         .get("overall")
         .unwrap()
-        .get("false_accept_rate")
+        .get("answered_error_rate")
         .unwrap();
     assert_eq!(
-        match far.get("exact") {
+        match pooled_aer.get("exact") {
             Some(JsonValue::Str(s)) => Some(s.display()),
             _ => None,
         },
         Some("1/20".to_string())
     );
+    // model-beta abstained on 1 of 20 questions and got 4 wrong:
+    // error_rate = 1/5, answered_error_rate = 4/19.
+    let models = parsed.get("models").and_then(|v| v.as_array()).unwrap();
+    let beta = models
+        .iter()
+        .find(|m| matches!(m.get("name"), Some(JsonValue::Str(s)) if s.display() == "model-beta"))
+        .unwrap();
+    let beta_overall = beta.get("overall").unwrap();
+    assert_eq!(
+        match beta_overall.get("error_rate").and_then(|v| v.get("exact")) {
+            Some(JsonValue::Str(s)) => Some(s.display()),
+            _ => None,
+        },
+        Some("1/5".to_string())
+    );
+    assert_eq!(
+        match beta_overall
+            .get("answered_error_rate")
+            .and_then(|v| v.get("exact"))
+        {
+            Some(JsonValue::Str(s)) => Some(s.display()),
+            _ => None,
+        },
+        Some("4/19".to_string())
+    );
+
+    let (_, err, flag_code) = run_cli(&[
+        "score",
+        &path_arg(&dir),
+        &path_arg(&dir.join("answer-key.json")),
+        "--prices",
+        "--json",
+    ]);
+    assert_eq!(flag_code, 2);
+    assert!(err.contains("argument --prices: expected one argument"));
+}
+
+#[test]
+fn score_refuses_extreme_price_exponent_instead_of_oom() {
+    let scratch = TempDir::new("score-huge-price");
+    let huge_prices = scratch.write(
+        "prices.json",
+        r#"{"prices": {"m1": "1e999999999999999999"}}"#,
+    );
+    let (table, p_defects) = grandjury::polls::load_prices_file(&huge_prices);
+    assert!(p_defects.is_empty());
+    let poll = Poll::new(
+        "Q huge?",
+        &["yes", "no"],
+        vec![Response::new("j1", "m1", "yes", "r1")],
+    );
+    let (key, k_defects) =
+        load_answer_key_text(r#"{"entries": [{"question": "Q huge?", "expected": "yes"}]}"#);
+    assert!(k_defects.is_empty());
+    let err = score_polls(&[poll], &key.unwrap(), Some(&table.unwrap())).unwrap_err();
+    assert!(err.contains("working limit"), "unexpected error: {}", err);
 }

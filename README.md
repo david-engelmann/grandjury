@@ -135,7 +135,7 @@ The full searchable handbook is published at [david-engelmann.github.io/grandjur
 | --- | --- |
 | [docs/THESIS.md](docs/THESIS.md) | Why explicit abstention accounting and per-model plurality tracking beat hidden judge prompts |
 | [docs/EXPLAINER.md](docs/EXPLAINER.md) | The problem, the mechanism, and six reproducible results with captured output |
-| [docs/COMMAND_EXAMPLES.md](docs/COMMAND_EXAMPLES.md) | Full captured output transcripts for all twenty-two baseline descriptive readings |
+| [docs/COMMAND_EXAMPLES.md](docs/COMMAND_EXAMPLES.md) | Captured output examples and excerpts for all twenty-two baseline descriptive readings |
 | [docs/GUIDE.md](docs/GUIDE.md) | Installation, 60-second walkthrough, and the 25-command matrix |
 | [docs/COOKBOOK.md](docs/COOKBOOK.md) | Five-tool Spectacle pipeline and the reusable GitHub Action |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Four-stage pipeline, exact rational math, and input fencing |

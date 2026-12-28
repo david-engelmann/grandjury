@@ -751,7 +751,7 @@ pub const MAX_WORKING_PRECISION: i64 = 999999999999999999;
 /// so a sum computed at this precision never rounds and its
 /// six place rendering never overflows it. FIX-GJ-1 in
 /// CONTRACT.md states the rule.
-fn working_precision(priced_prices: &[PyDecimal]) -> i64 {
+pub(crate) fn working_precision(priced_prices: &[PyDecimal]) -> i64 {
     let largest = priced_prices
         .iter()
         .map(|price| price.adjusted())
@@ -790,7 +790,7 @@ fn coefficient_storage_bytes(digits: i64) -> Option<usize> {
 /// cost reading takes the failure path PORT-11 names, before
 /// any addition has had the chance to grind on a coefficient
 /// the machine cannot materialize.
-fn reserve_coefficient_storage(digits: i64) -> Option<Vec<u8>> {
+pub(crate) fn reserve_coefficient_storage(digits: i64) -> Option<Vec<u8>> {
     let bytes = coefficient_storage_bytes(digits)?;
     let mut storage: Vec<u8> = Vec::new();
     storage.try_reserve_exact(bytes).ok()?;

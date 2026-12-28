@@ -133,7 +133,13 @@ runs:
           cmd+=("$INPUT_EXTRA")
         fi
         if [ -n "$INPUT_ARGS" ]; then
-          read -r -a extra_flags <<< "$INPUT_ARGS"
-          cmd+=("${extra_flags[@]}")
+          OLD_IFS="$IFS"
+          IFS=$' \t\r\n'
+          set -f
+          for tok in $INPUT_ARGS; do
+            cmd+=("$tok")
+          done
+          set +f
+          IFS="$OLD_IFS"
         fi
         "${cmd[@]}"
