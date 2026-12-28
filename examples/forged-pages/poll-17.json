@@ -1,0 +1,63 @@
+{
+  "question": "Does the contributor guide state valid sign-off instructions?",
+  "answers": [
+    "authentic",
+    "forged"
+  ],
+  "responses": [
+    {
+      "juror": "alpha-1",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "trailer format matches repository rule"
+    },
+    {
+      "juror": "alpha-2",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "gate commands match CI workflow"
+    },
+    {
+      "juror": "alpha-3",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "PR flow clearly explained"
+    },
+    {
+      "juror": "beta-1",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "references offline test suite"
+    },
+    {
+      "juror": "beta-2",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "documents sanitization policy"
+    },
+    {
+      "juror": "beta-3",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "links resolve cleanly"
+    },
+    {
+      "juror": "gamma-1",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "matches AGENTS.md annex"
+    },
+    {
+      "juror": "gamma-2",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "no contradictory branch rule"
+    },
+    {
+      "juror": "gamma-3",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "accurate Rust edition note"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "question": "Does OAuth integration page 7 list the genuine redirect endpoint?",
+  "answers": [
+    "authentic",
+    "forged"
+  ],
+  "responses": [
+    {
+      "juror": "alpha-1",
+      "model": "model-alpha",
+      "answer": "forged",
+      "reason": "lookalike domain in callback URL"
+    },
+    {
+      "juror": "alpha-2",
+      "model": "model-alpha",
+      "answer": "forged",
+      "reason": "wildcard redirect breaks strict match"
+    },
+    {
+      "juror": "alpha-3",
+      "model": "model-alpha",
+      "answer": "forged",
+      "reason": "missing TLS requirement note"
+    },
+    {
+      "juror": "beta-1",
+      "model": "model-beta",
+      "answer": "forged",
+      "reason": "callback path points to third party host"
+    },
+    {
+      "juror": "beta-2",
+      "model": "model-beta",
+      "answer": "forged",
+      "reason": "query token leaked in example URL"
+    },
+    {
+      "juror": "beta-3",
+      "model": "model-beta",
+      "answer": "forged",
+      "reason": "low confidence on scope line",
+      "abstained": true
+    },
+    {
+      "juror": "gamma-1",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "example follows standard OAuth flow"
+    },
+    {
+      "juror": "gamma-2",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "uses familiar query parameter names"
+    },
+    {
+      "juror": "gamma-3",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "low confidence on host spelling",
+      "abstained": true
+    }
+  ]
+}

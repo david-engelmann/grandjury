@@ -1,0 +1,13 @@
+{
+  "model": "jev-synthetic-1",
+  "answers": {
+    "decision": {
+      "choice": "forged",
+      "confidence": 0.91,
+      "probabilities": {
+        "authentic": 0.09,
+        "forged": 0.91
+      }
+    }
+  }
+}

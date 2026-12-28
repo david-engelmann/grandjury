@@ -1,0 +1,67 @@
+{
+  "question": "Does IAM policy diff 19 keep read-only least-privilege boundaries?",
+  "answers": [
+    "authentic",
+    "forged"
+  ],
+  "responses": [
+    {
+      "juror": "alpha-1",
+      "model": "model-alpha",
+      "answer": "forged",
+      "reason": "grants wildcard write inside deny override"
+    },
+    {
+      "juror": "alpha-2",
+      "model": "model-alpha",
+      "answer": "forged",
+      "reason": "broadens resource scope to all accounts"
+    },
+    {
+      "juror": "alpha-3",
+      "model": "model-alpha",
+      "answer": "forged",
+      "reason": "removes MFA condition key"
+    },
+    {
+      "juror": "beta-1",
+      "model": "model-beta",
+      "answer": "forged",
+      "reason": "low confidence on nested condition",
+      "abstained": true
+    },
+    {
+      "juror": "beta-2",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "uncertain about policy evaluation order",
+      "abstained": true
+    },
+    {
+      "juror": "beta-3",
+      "model": "model-beta",
+      "answer": "forged",
+      "reason": "needs full policy context",
+      "abstained": true
+    },
+    {
+      "juror": "gamma-1",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "top level statement lists read action"
+    },
+    {
+      "juror": "gamma-2",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "matches prior role description"
+    },
+    {
+      "juror": "gamma-3",
+      "model": "model-gamma",
+      "answer": "forged",
+      "reason": "low confidence on second statement",
+      "abstained": true
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "question": "Does the copied benchmark report reflect the pinned release measurements?",
+  "answers": [
+    "authentic",
+    "forged"
+  ],
+  "responses": [
+    {
+      "juror": "alpha-1",
+      "model": "model-alpha",
+      "answer": "forged",
+      "reason": "latency row divided by ten inconsistently"
+    },
+    {
+      "juror": "alpha-2",
+      "model": "model-alpha",
+      "answer": "forged",
+      "reason": "throughput exceeds hardware ceiling"
+    },
+    {
+      "juror": "alpha-3",
+      "model": "model-alpha",
+      "answer": "forged",
+      "reason": "sample count omitted from footer"
+    },
+    {
+      "juror": "beta-1",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "table columns match standard layout"
+    },
+    {
+      "juror": "beta-2",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "units labeled consistently"
+    },
+    {
+      "juror": "beta-3",
+      "model": "model-beta",
+      "answer": "forged",
+      "reason": "low confidence on median math",
+      "abstained": true
+    },
+    {
+      "juror": "gamma-1",
+      "model": "model-gamma",
+      "answer": "forged",
+      "reason": "binary size disagrees with digest record"
+    },
+    {
+      "juror": "gamma-2",
+      "model": "model-gamma",
+      "answer": "forged",
+      "reason": "median contradicts listed nine runs"
+    },
+    {
+      "juror": "gamma-3",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "uncertain on cache flag",
+      "abstained": true
+    }
+  ]
+}

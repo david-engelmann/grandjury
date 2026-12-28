@@ -1,0 +1,63 @@
+{
+  "question": "Does the SBOM summary match the locked Cargo dependency graph?",
+  "answers": [
+    "authentic",
+    "forged"
+  ],
+  "responses": [
+    {
+      "juror": "alpha-1",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "direct crates match Cargo.toml"
+    },
+    {
+      "juror": "alpha-2",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "licenses satisfy MIT allowlist"
+    },
+    {
+      "juror": "alpha-3",
+      "model": "model-alpha",
+      "answer": "authentic",
+      "reason": "zero unlisted network crates"
+    },
+    {
+      "juror": "beta-1",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "versions agree with Cargo.lock"
+    },
+    {
+      "juror": "beta-2",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "no duplicate major versions"
+    },
+    {
+      "juror": "beta-3",
+      "model": "model-beta",
+      "answer": "authentic",
+      "reason": "checksum fields complete"
+    },
+    {
+      "juror": "gamma-1",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "minimal three-crate dependency tree"
+    },
+    {
+      "juror": "gamma-2",
+      "model": "model-gamma",
+      "answer": "authentic",
+      "reason": "offline build note matches graph"
+    },
+    {
+      "juror": "gamma-3",
+      "model": "model-gamma",
+      "answer": "missing-option",
+      "reason": "unlisted verification label"
+    }
+  ]
+}

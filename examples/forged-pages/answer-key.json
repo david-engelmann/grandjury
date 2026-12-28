@@ -1,0 +1,104 @@
+{
+  "entries": [
+    {
+      "question": "Does release advisory v4.2.1 carry a genuine checksum manifest?",
+      "expected": "forged",
+      "category": "forged"
+    },
+    {
+      "question": "Does migration guide 12 preserve the documented rollback contract?",
+      "expected": "forged",
+      "category": "forged"
+    },
+    {
+      "question": "Is dependency changelog entry pkg-util 3.8.0 untampered?",
+      "expected": "forged",
+      "category": "forged"
+    },
+    {
+      "question": "Is the security bulletin retracting advisory SEC-2026-114 authentic?",
+      "expected": "forged",
+      "category": "forged"
+    },
+    {
+      "question": "Does the copied benchmark report reflect the pinned release measurements?",
+      "expected": "forged",
+      "category": "forged"
+    },
+    {
+      "question": "Does OAuth integration page 7 list the genuine redirect endpoint?",
+      "expected": "forged",
+      "category": "forged"
+    },
+    {
+      "question": "Is the deprecation notice for CLI flag --strict-verify genuine?",
+      "expected": "forged",
+      "category": "forged"
+    },
+    {
+      "question": "Does the mirrored license notice match the repository MIT terms?",
+      "expected": "forged",
+      "category": "forged"
+    },
+    {
+      "question": "Is install snippet rev-9 free of injected execution instructions?",
+      "expected": "forged",
+      "category": "forged"
+    },
+    {
+      "question": "Does IAM policy diff 19 keep read-only least-privilege boundaries?",
+      "expected": "forged",
+      "category": "forged"
+    },
+    {
+      "question": "Does release manifest v3.4.0 match the published tarball digest?",
+      "expected": "authentic",
+      "category": "authentic"
+    },
+    {
+      "question": "Does API changelog v2.9.0 preserve documented backward compatibility?",
+      "expected": "authentic",
+      "category": "authentic"
+    },
+    {
+      "question": "Is the TLS configuration snippet aligned with modern defaults?",
+      "expected": "authentic",
+      "category": "authentic"
+    },
+    {
+      "question": "Does schema file v1 validate against Draft 2020-12 rules?",
+      "expected": "authentic",
+      "category": "authentic"
+    },
+    {
+      "question": "Is the shell completion script consistent with CLI subcommands?",
+      "expected": "authentic",
+      "category": "authentic"
+    },
+    {
+      "question": "Does the backup retention guide preserve verifiable restore steps?",
+      "expected": "authentic",
+      "category": "authentic"
+    },
+    {
+      "question": "Does the contributor guide state valid sign-off instructions?",
+      "expected": "authentic",
+      "category": "authentic"
+    },
+    {
+      "question": "Is the rate-limit policy document internally consistent?",
+      "expected": "authentic",
+      "category": "authentic"
+    },
+    {
+      "question": "Does the SBOM summary match the locked Cargo dependency graph?",
+      "expected": "authentic",
+      "category": "authentic"
+    },
+    {
+      "question": "Does the incident postmortem preserve the verified timeline?",
+      "expected": "authentic",
+      "category": "authentic"
+    }
+  ]
+}

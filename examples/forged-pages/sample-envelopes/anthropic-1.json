@@ -1,0 +1,9 @@
+{
+  "model": "anthropic-synthetic-1",
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"choice\": \"forged\", \"confidence\": 0.84, \"probabilities\": {\"authentic\": 0.16, \"forged\": 0.84}}"
+    }
+  ]
+}

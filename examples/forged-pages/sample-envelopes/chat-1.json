@@ -1,0 +1,10 @@
+{
+  "model": "chat-synthetic-1",
+  "choices": [
+    {
+      "message": {
+        "content": "{\"choice\": \"forged\", \"confidence\": 0.88, \"probabilities\": {\"authentic\": 0.12, \"forged\": 0.88}}"
+      }
+    }
+  ]
+}
