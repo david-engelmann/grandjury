@@ -4,16 +4,16 @@ Grandjury is a Rust library and command line tool that aggregates recorded answe
 
 ## Installation
 
-### Prebuilt release binary on Linux and macOS (`v0.2.0`)
+### Prebuilt release binary on Linux and macOS (`v0.3.0`)
 
-Download the `v0.2.0` GitHub Release archive for Linux (`x86_64-unknown-linux-gnu` or `aarch64-unknown-linux-gnu`) or macOS (`x86_64-apple-darwin` or `aarch64-apple-darwin`), verify its digest against `SHA256SUMS`, and install `grandjury` into `${GRANDJURY_INSTALL_DIR:-$HOME/.local/bin}`.
+Download the `v0.3.0` GitHub Release archive for Linux (`x86_64-unknown-linux-gnu` or `aarch64-unknown-linux-gnu`) or macOS (`x86_64-apple-darwin` or `aarch64-apple-darwin`), verify its digest against `SHA256SUMS`, and install `grandjury` into `${GRANDJURY_INSTALL_DIR:-$HOME/.local/bin}`.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/david-engelmann/grandjury/main/install.sh | sh -s -- --version v0.2.0
+curl -fsSL https://raw.githubusercontent.com/david-engelmann/grandjury/main/install.sh | sh -s -- --version v0.3.0
 export PATH="${GRANDJURY_INSTALL_DIR:-$HOME/.local/bin}:$PATH"
 ```
 
-Pass `--to <DIR>` to install into another directory, or omit `-s -- --version v0.2.0` to track the latest GitHub Release.
+Pass `--to <DIR>` to install into another directory, or omit `-s -- --version v0.3.0` to track the latest GitHub Release.
 
 ### Build from source (Rust `1.88.0` or newer)
 

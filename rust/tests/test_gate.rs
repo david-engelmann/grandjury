@@ -161,3 +161,105 @@ fn cli_json_mode_works_on_tally_cost_and_agreement() {
     let a_json = parse(&a_out).unwrap();
     assert!(a_json.get("polls").and_then(|v| v.as_array()).is_some());
 }
+
+#[test]
+fn gate_refuses_empty_poll_and_single_model_accord_and_checks_exact_share() {
+    let empty = Poll::new("Empty poll?", &["yes", "no"], vec![]);
+    let empty_policy = GatePolicy {
+        min_valid: Some(1),
+        require_plurality: true,
+        ..GatePolicy::default()
+    };
+    let empty_report = evaluate_gate(&empty, &empty_policy).unwrap();
+    assert!(!empty_report.passed);
+    assert!(empty_report
+        .failures
+        .iter()
+        .any(|f| f.contains("valid 0 is below min-valid 1")));
+    assert!(empty_report
+        .failures
+        .iter()
+        .any(|f| f.contains("no standing plurality")));
+
+    let scratch = TempDir::new("gate-edge-cases");
+    let single_model = Poll::new(
+        "Single model panel?",
+        &["yes", "no"],
+        vec![
+            Response::new("s1", "only-model", "yes", "r1"),
+            Response::new("s2", "only-model", "yes", "r2"),
+            Response::new("s3", "only-model", "yes", "r3"),
+        ],
+    );
+    let single_path = scratch.write(
+        "single.json",
+        &grandjury::ingest::render_poll_json(&single_model),
+    );
+    let (out, _, code) = run_cli(&[
+        "gate",
+        &path_arg(&single_path),
+        "--require-accord",
+        "--json",
+    ]);
+    assert_eq!(code, 3);
+    let parsed = parse(&out).unwrap();
+    assert!(matches!(parsed.get("passed"), Some(JsonValue::Bool(false))));
+    assert!(matches!(parsed.get("accord"), Some(JsonValue::Bool(false))));
+    assert!(!parsed
+        .get("failures")
+        .and_then(|v| v.as_array())
+        .unwrap()
+        .is_empty());
+
+    let one_third = Poll::new(
+        "Exact one-third split?",
+        &["a", "b", "c", "d"],
+        vec![
+            Response::new("j1", "m1", "a", "r1"),
+            Response::new("j2", "m2", "a", "r2"),
+            Response::new("j3", "m1", "b", "r3"),
+            Response::new("j4", "m2", "c", "r4"),
+            Response::new("j5", "m3", "d", "r5"),
+            Response::new("j6", "m3", "b", "r6"),
+        ],
+    );
+    // Counts: a=2, b=2, c=1, d=1 -> tied at top, no plurality.
+    let tie_report = evaluate_gate(
+        &one_third,
+        &GatePolicy {
+            min_share: parse_exact_share("1/3"),
+            ..GatePolicy::default()
+        },
+    )
+    .unwrap();
+    assert!(!tie_report.passed);
+
+    let strict_third = Poll::new(
+        "Strict plurality at exact 1/2?",
+        &["a", "b", "c"],
+        vec![
+            Response::new("j1", "m1", "a", "r1"),
+            Response::new("j2", "m2", "a", "r2"),
+            Response::new("j3", "m1", "b", "r3"),
+            Response::new("j4", "m2", "c", "r4"),
+        ],
+    );
+    let pass_half = evaluate_gate(
+        &strict_third,
+        &GatePolicy {
+            min_share: parse_exact_share("1/2"),
+            ..GatePolicy::default()
+        },
+    )
+    .unwrap();
+    assert!(pass_half.passed);
+    let fail_two_thirds = evaluate_gate(
+        &strict_third,
+        &GatePolicy {
+            min_share: parse_exact_share("2/3"),
+            ..GatePolicy::default()
+        },
+    )
+    .unwrap();
+    assert!(!fail_two_thirds.passed);
+}

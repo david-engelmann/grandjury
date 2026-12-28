@@ -7,7 +7,7 @@ branding:
 
 inputs:
   version:
-    description: "Release tag such as v0.2.0, latest, or source to build from Cargo"
+    description: "Release tag such as v0.3.0, latest, or source to build from Cargo"
     required: false
     default: "latest"
   command:

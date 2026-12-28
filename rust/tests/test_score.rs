@@ -3,8 +3,8 @@
 
 mod shared;
 
-use grandjury::json::parse;
-use grandjury::polls::load_poll_file;
+use grandjury::json::{parse, JsonValue};
+use grandjury::polls::{load_poll_file, Poll, Response};
 use grandjury::score::{load_answer_key_file, load_answer_key_text, score_polls};
 use num_bigint::BigInt;
 use num_rational::Ratio;
@@ -86,4 +86,83 @@ fn cli_score_supports_single_poll_and_json_output() {
     assert!(parsed.get("questions").is_some());
     assert!(parsed.get("pooled").is_some());
     assert!(parsed.get("accord").is_some());
+}
+
+#[test]
+fn score_refuses_duplicate_questions_missing_keys_and_bad_prices() {
+    let p1 = Poll::new(
+        "Q dup?",
+        &["yes", "no"],
+        vec![Response::new("j1", "m1", "yes", "r1")],
+    );
+    let (key, defects) =
+        load_answer_key_text(r#"{"entries": [{"question": "Q dup?", "expected": "yes"}]}"#);
+    assert!(defects.is_empty());
+    let key = key.unwrap();
+
+    let dup_err = score_polls(&[p1.clone(), p1.clone()], &key, None).unwrap_err();
+    assert!(dup_err.contains("duplicate question Q dup?"));
+
+    let unknown = Poll::new(
+        "Q unknown?",
+        &["yes", "no"],
+        vec![Response::new("j1", "m1", "yes", "r1")],
+    );
+    let missing_err = score_polls(&[unknown], &key, None).unwrap_err();
+    assert!(missing_err.contains("question not in answer key Q unknown?"));
+
+    // Single-model poll leaves accord jury abstained.
+    let single_report = score_polls(&[p1], &key, None).unwrap();
+    assert_eq!(single_report.accord.overall.answered, 0);
+    assert_eq!(single_report.accord.overall.abstained_or_tied, 1);
+
+    // Malformed price table exits 1 on CLI.
+    let scratch = TempDir::new("score-bad-prices");
+    let bad_prices = scratch.write("prices.json", r#"{"prices": {"m1": "not-a-price"}}"#);
+    let dir = examples().join("forged-pages");
+    let (out, _, code) = run_cli(&[
+        "score",
+        &path_arg(&dir),
+        &path_arg(&dir.join("answer-key.json")),
+        "--prices",
+        &path_arg(&bad_prices),
+    ]);
+    assert_eq!(code, 1);
+    assert!(out.contains("invalid price table"));
+}
+
+#[test]
+fn cli_score_json_reports_exact_cost_per_correct_and_false_accept_rate() {
+    let dir = examples().join("forged-pages");
+    let (stdout, stderr, code) = run_cli(&[
+        "score",
+        &path_arg(&dir),
+        &path_arg(&dir.join("answer-key.json")),
+        "--prices",
+        &path_arg(&dir.join("prices.json")),
+        "--json",
+    ]);
+    assert_eq!(code, 0, "stderr: {}", stderr);
+    let parsed = parse(&stdout).unwrap();
+    let pooled = parsed.get("pooled").unwrap();
+    let spend = pooled.get("spend").unwrap();
+    assert_eq!(
+        match spend.get("cost_per_correct") {
+            Some(JsonValue::Str(s)) => Some(s.display()),
+            _ => None,
+        },
+        Some("0.001105".to_string())
+    );
+    let far = pooled
+        .get("overall")
+        .unwrap()
+        .get("false_accept_rate")
+        .unwrap();
+    assert_eq!(
+        match far.get("exact") {
+            Some(JsonValue::Str(s)) => Some(s.display()),
+            _ => None,
+        },
+        Some("1/20".to_string())
+    );
 }

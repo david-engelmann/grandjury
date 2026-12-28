@@ -2,7 +2,7 @@
 
 Grandjury is a Rust library and command line tool that aggregates recorded answers to a question and prints readings over them.
 
-A poll holds one question, the set of answers offered, and one recorded response per juror, and each response holds the answer the juror chose and a one line reason. Grandjury reads poll files and poll set directories from disk and prints twenty five deterministic commands over them, processing `95,877` juror ballots per second from a `928 KiB` standalone binary. Every command runs offline and makes no live call, and the same file always prints the same lines.
+A poll holds one question, the set of answers offered, and one recorded response per juror, and each response holds the answer the juror chose and a one line reason. Grandjury reads poll files and poll set directories from disk and prints twenty five deterministic commands over them, processing `233,589` juror ballots per second from a `905 KiB` standalone binary. Every command runs offline and makes no live call, and the same file always prints the same lines.
 
 [![ci](https://github.com/david-engelmann/grandjury/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/david-engelmann/grandjury/actions/workflows/ci.yml) [![cross-platform](https://github.com/david-engelmann/grandjury/actions/workflows/cross-platform.yml/badge.svg)](https://github.com/david-engelmann/grandjury/actions/workflows/cross-platform.yml) [![docs](https://github.com/david-engelmann/grandjury/actions/workflows/docs.yml/badge.svg)](https://github.com/david-engelmann/grandjury/actions/workflows/docs.yml) [![MIT license](https://img.shields.io/badge/license-MIT-c25e00.svg)](LICENSE)
 
@@ -140,7 +140,7 @@ The full searchable handbook is published at [david-engelmann.github.io/grandjur
 | [docs/COOKBOOK.md](docs/COOKBOOK.md) | Five-tool Spectacle pipeline and the reusable GitHub Action |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Four-stage pipeline, exact rational math, and input fencing |
 | [docs/COMPARISON.md](docs/COMPARISON.md) | Spectacle Line 5-tool boundary matrix |
-| [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | Measured `928 KiB` release binary and `95,877` ballots/s throughput |
+| [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | Measured `905 KiB` release binary and `233,589` ballots/s throughput |
 | [docs/DEMO.md](docs/DEMO.md) | How the terminal demo is recorded and rendered |
 | [examples/README.md](examples/README.md) | Fixture tour, Forged Pages benchmark, 26 golden checks, and `bash examples/verify.sh` |
 | [FORMATS.md](FORMATS.md) | Normative version 1 JSON schemas alongside Draft 2020-12 `schemas/` |

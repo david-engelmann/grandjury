@@ -139,3 +139,38 @@ fn cli_ingest_normalizes_shipped_sample_envelopes() {
     assert!(defects.is_empty());
     assert_eq!(poll.unwrap().responses.len(), 4);
 }
+
+#[test]
+fn ingest_explicit_route_skips_mismatched_and_handles_missing_dir_and_bad_utf8() {
+    let scratch = TempDir::new("ingest-edge");
+    let spec_path = scratch.write(
+        "question.json",
+        r#"{"question": "Check?", "answers": ["yes", "no"]}"#,
+    );
+    let env_dir = scratch.path.join("envs");
+    std::fs::create_dir_all(&env_dir).unwrap();
+    std::fs::write(
+        env_dir.join("chat-only.json"),
+        r#"{"model": "chat-m", "choices": [{"message": {"content": "{\"choice\": \"yes\", \"confidence\": 0.9, \"probabilities\": {\"yes\": 0.9, \"no\": 0.1}}"}}]}"#,
+    )
+    .unwrap();
+    let (spec, defects) = load_question_spec_file(&spec_path);
+    assert!(defects.is_empty());
+    let report = ingest_envelopes_dir(&spec.unwrap(), &env_dir, Route::Jev).unwrap();
+    assert_eq!(report.attempted, 1);
+    assert_eq!(report.recorded, 0);
+    assert_eq!(report.failed, 1);
+    assert_eq!(report.failed_files, vec!["chat-only.json".to_string()]);
+
+    let missing_dir = scratch.path.join("does-not-exist");
+    let (out, _, code) = run_cli(&["ingest", &path_arg(&spec_path), &path_arg(&missing_dir)]);
+    assert_eq!(code, 1);
+    assert!(out.contains("invalid ingest"));
+    assert!(out.contains("defect directory cannot be read"));
+
+    let bad_utf8 = scratch.path.join("bad-utf8.json");
+    std::fs::write(&bad_utf8, [0xff, 0xfe, 0xfd]).unwrap();
+    let (out, _, code) = run_cli(&["ingest", &path_arg(&bad_utf8), &path_arg(&env_dir)]);
+    assert_eq!(code, 1);
+    assert!(out.contains("defect file is not valid UTF-8"));
+}

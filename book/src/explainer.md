@@ -137,7 +137,7 @@ Both runs printed the same digest on the machine used for this page, `d6588b8915
 
 ## Footprint
 
-The release binary measures `928.0 KiB` (`950,288` bytes) in [performance.md](performance.md), built with `cargo build --release --locked` on Apple silicon. Size varies with toolchain and platform. See [performance.md](performance.md) for the benchmark reading.
+The release binary measures `905.4 KiB` (`927,136` bytes) in [performance.md](performance.md), built with `cargo build --release --locked` on Apple silicon. Size varies with toolchain and platform. See [performance.md](performance.md) for the benchmark reading.
 
 ## What grandjury does not do
 
