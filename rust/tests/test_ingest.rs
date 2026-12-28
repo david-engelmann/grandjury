@@ -1,0 +1,142 @@
+//! Integration tests for multi-route envelope ingestion (`LAUNCH-2`).
+
+mod shared;
+
+use grandjury::ingest::{
+    ingest_envelopes_dir, load_question_spec_file, load_question_spec_text, render_poll_json, Route,
+};
+use grandjury::json::parse;
+use grandjury::polls::load_poll_text;
+use grandjury::pytext::PText;
+use grandjury::seats::{
+    response_from_anthropic_envelope, response_from_direct_envelope, response_from_envelope_auto,
+    response_from_gemini_envelope,
+};
+use shared::*;
+
+#[test]
+fn question_spec_loader_names_every_defect() {
+    let bad = r#"{"question": "", "answers": ["only"], "extra": 1}"#;
+    let (spec, defects) = load_question_spec_text(bad);
+    assert!(spec.is_none());
+    assert!(defects.contains(&"field question is empty".to_string()));
+    assert!(defects.contains(&"field answers holds fewer than two answers".to_string()));
+}
+
+#[test]
+fn question_spec_loader_refuses_duplicate_and_multiline_answers() {
+    let bad = r#"{"question": "Line1\nLine2", "answers": ["yes", "yes", "bad\rline"]}"#;
+    let (spec, defects) = load_question_spec_text(bad);
+    assert!(spec.is_none());
+    assert!(defects.contains(&"field question holds a newline".to_string()));
+    assert!(defects.contains(&"duplicate answer yes".to_string()));
+    assert!(defects.contains(&"answer 2 holds a newline".to_string()));
+}
+
+#[test]
+fn anthropic_envelope_normalizes_and_abstains_at_boundary() {
+    let valid_env = parse(
+        r#"{"model": "anthropic-test", "content": [{"type": "thinking", "text": "ignored"}, {"type": "text", "text": "{\"choice\": \"forged\", \"confidence\": 0.5, \"probabilities\": {\"forged\": 0.5, \"authentic\": 0.5}}"}]}"#,
+    )
+    .unwrap();
+    let res = response_from_anthropic_envelope(&PText::from("seat-a"), &valid_env).unwrap();
+    assert!(!res.abstained);
+    assert_eq!(res.answer.to_string(), "forged");
+    assert_eq!(res.model.to_string(), "anthropic-test");
+
+    let abstain_env = parse(
+        r#"{"model": "anthropic-test", "content": [{"type": "text", "text": "{\"choice\": \"forged\", \"confidence\": 0.499999, \"probabilities\": {\"forged\": 0.499999, \"authentic\": 0.500001}}"}]}"#,
+    )
+    .unwrap();
+    let abs = response_from_anthropic_envelope(&PText::from("seat-b"), &abstain_env).unwrap();
+    assert!(abs.abstained);
+    assert!(abs.reason.to_string().ends_with("and abstained"));
+}
+
+#[test]
+fn gemini_and_direct_envelopes_normalize_cleanly() {
+    let gemini = parse(
+        r#"{"modelVersion": "gemini-test", "candidates": [{"content": {"parts": [{"text": "{\"choice\": \"authentic\", \"confidence\": 0.8, \"probabilities\": {\"authentic\": 0.8, \"forged\": 0.2}}"}]}}]}"#,
+    )
+    .unwrap();
+    let g_res = response_from_gemini_envelope(&PText::from("g-1"), &gemini).unwrap();
+    assert_eq!(g_res.model.to_string(), "gemini-test");
+    assert_eq!(g_res.answer.to_string(), "authentic");
+    assert!(!g_res.abstained);
+
+    let direct = parse(
+        r#"{"model": "direct-test", "choice": "forged", "confidence": 0.25, "probabilities": {"forged": 0.25, "authentic": 0.75}}"#,
+    )
+    .unwrap();
+    let d_res = response_from_direct_envelope(&PText::from("d-1"), &direct).unwrap();
+    assert_eq!(d_res.model.to_string(), "direct-test");
+    assert!(d_res.abstained);
+
+    let auto = response_from_envelope_auto(&PText::from("d-1"), &direct).unwrap();
+    assert_eq!(auto, d_res);
+}
+
+#[test]
+fn ingest_dir_skips_failed_envelopes_and_emits_valid_poll() {
+    let scratch = TempDir::new("ingest-dir");
+    let spec_path = scratch.write(
+        "question.json",
+        r#"{"question": "Is snippet clean?", "answers": ["authentic", "forged"]}"#,
+    );
+    let env_dir = scratch.path.join("envelopes");
+    std::fs::create_dir_all(&env_dir).unwrap();
+    std::fs::write(
+        env_dir.join("01-good.json"),
+        r#"{"model": "direct-m", "choice": "forged", "confidence": 0.9, "probabilities": {"forged": 0.9, "authentic": 0.1}}"#,
+    )
+    .unwrap();
+    std::fs::write(env_dir.join("02-broken.json"), "not json at all").unwrap();
+    std::fs::write(
+        env_dir.join("03-abstain.json"),
+        r#"{"model": "direct-m", "choice": "authentic", "confidence": 0.2, "probabilities": {"authentic": 0.2, "forged": 0.8}}"#,
+    )
+    .unwrap();
+
+    let (spec, defects) = load_question_spec_file(&spec_path);
+    assert!(defects.is_empty());
+    let report = ingest_envelopes_dir(&spec.unwrap(), &env_dir, Route::Auto).unwrap();
+    assert_eq!(report.attempted, 3);
+    assert_eq!(report.recorded, 2);
+    assert_eq!(report.abstained, 1);
+    assert_eq!(report.failed, 1);
+    assert_eq!(report.failed_files, vec!["02-broken.json".to_string()]);
+
+    let json = render_poll_json(&report.poll);
+    let (roundtrip, rt_defects) = load_poll_text(&json);
+    assert!(rt_defects.is_empty());
+    assert_eq!(roundtrip.unwrap(), report.poll);
+}
+
+#[test]
+fn cli_ingest_normalizes_shipped_sample_envelopes() {
+    let env_dir = examples().join("forged-pages/sample-envelopes");
+    let q_path = env_dir.join("question.json");
+    let scratch = TempDir::new("ingest-cli-out");
+    let out_path = scratch.path.join("poll.json");
+
+    let (stdout, stderr, code) = run_cli(&[
+        "ingest",
+        &path_arg(&q_path),
+        &path_arg(&env_dir),
+        "--route",
+        "auto",
+        "--out",
+        &path_arg(&out_path),
+    ]);
+    assert_eq!(code, 0, "stderr: {}", stderr);
+    assert!(stdout.contains("attempted, 5"));
+    assert!(stdout.contains("recorded, 4"));
+    assert!(stdout.contains("abstained, 1"));
+    assert!(stdout.contains("failed, 1"));
+    assert!(stdout.contains("failed file, question.json"));
+
+    let written = read_text(&out_path);
+    let (poll, defects) = load_poll_text(&written);
+    assert!(defects.is_empty());
+    assert_eq!(poll.unwrap().responses.len(), 4);
+}

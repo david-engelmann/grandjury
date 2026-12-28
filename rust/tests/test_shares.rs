@@ -908,7 +908,8 @@ fn help_text_names_the_shares_command() {
     let open = stdout.find('{').unwrap();
     let close = stdout.find('}').unwrap();
     let named = stdout[open + 1..close].split(',').count();
-    assert_eq!(named, 22);
+    // Mechanical consequence of adding ingest, gate, and score in v0.3.0.
+    assert_eq!(named, 25);
 }
 
 #[test]
