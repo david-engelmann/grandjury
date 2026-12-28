@@ -107,10 +107,42 @@
 //! states for each set every question it asks and
 //! the share of the question's valid responses the
 //! set holds at it as an exact fraction, and the
-//! standing of the set over the record, under GJ-47. The forms the readings across the
-//! recorded sets share live in record. The command line surface lives in cli, the
+//! standing of the set over the record, under GJ-47. The
+//! launch modules ingest, gate, and score add multi-route
+//! envelope normalization, deterministic exact-rational
+//! policy gating, and ground-truth evaluation. The forms
+//! the readings across the recorded sets share live in
+//! record. The command line surface lives in cli, the
 //! ported maintainer makers live in makers, and the
 //! codepoint scan lives in scan.
+//!
+//! ```
+//! use grandjury::gate::{evaluate_gate, parse_exact_share, GatePolicy};
+//! use grandjury::polls::{render_tally_lines, Poll, Response};
+//!
+//! let poll = Poll::new(
+//!     "Is this release advisory authentic?",
+//!     &["authentic", "forged"],
+//!     vec![
+//!         Response::new("alpha-1", "alpha", "forged", "checksum mismatch"),
+//!         Response::new("beta-1", "beta", "forged", "signature invalid"),
+//!         Response::abstained("gamma-1", "gamma", "authentic", "low confidence"),
+//!     ],
+//! );
+//! let tally = render_tally_lines(&poll).expect("valid poll");
+//! assert!(tally.iter().any(|line| line == "forged, 2, 100.0%"));
+//! assert!(tally.iter().any(|line| line == "abstained, 1"));
+//!
+//! let policy = GatePolicy {
+//!     min_valid: Some(2),
+//!     min_share: parse_exact_share("3/4"),
+//!     require_accord: true,
+//!     ..GatePolicy::default()
+//! };
+//! let verdict = evaluate_gate(&poll, &policy).expect("gate evaluates");
+//! assert!(verdict.passed);
+//! assert_eq!(verdict.plurality.as_deref(), Some("forged"));
+//! ```
 
 pub mod accord;
 pub mod aggregate;
@@ -122,6 +154,8 @@ pub mod census;
 pub mod cli;
 pub mod compare;
 pub mod dissent;
+pub mod gate;
+pub mod ingest;
 pub mod json;
 pub mod ledger;
 pub mod makers;
@@ -138,6 +172,7 @@ pub mod pyunicode;
 pub mod record;
 pub mod roll;
 pub mod scan;
+pub mod score;
 pub mod seats;
 pub mod shares;
 pub mod standing;

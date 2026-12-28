@@ -14,24 +14,30 @@ use std::path::PathBuf;
 
 use crate::accord::accord_lines;
 use crate::aggregate::aggregate_lines;
-use crate::agreement::agreement_lines;
+use crate::agreement::{agreement_json, agreement_lines};
 use crate::answers::answers_lines;
 use crate::bench::bench_lines;
 use crate::canvass::canvass_lines;
 use crate::census::census_lines;
 use crate::compare::compare_lines;
 use crate::dissent::dissent_lines;
+use crate::gate::{
+    evaluate_gate, parse_exact_share, render_gate_json, render_gate_lines, GatePolicy,
+};
+use crate::ingest::{ingest_envelopes_dir, load_question_spec_file, render_poll_json, Route};
 use crate::ledger::ledger_lines;
 use crate::margin::margin_lines;
 use crate::minority::minority_lines;
 use crate::muster::muster_lines;
 use crate::pairs::pairs_lines;
 use crate::polls::{
-    cost_lines, load_poll_file, load_prices_file, render_stadium, render_tally_lines, Poll,
+    cost_json, cost_lines, load_poll_file, load_prices_file, render_stadium, render_tally_lines,
+    tally_json, Poll,
 };
 use crate::pool::pool_lines;
 use crate::pytext::PText;
 use crate::roll::roll_lines;
+use crate::score::{load_answer_key_file, render_score_json, render_score_lines, score_polls};
 use crate::shares::shares_lines;
 use crate::standing::standing_lines;
 use crate::swing::swing_lines;
@@ -319,7 +325,7 @@ fn spec_max_invocation(spec: &ParserSpec) -> usize {
     max
 }
 
-const COMMANDS: [&str; 22] = [
+const COMMANDS: [&str; 25] = [
     "tally",
     "stadium",
     "cost",
@@ -342,11 +348,14 @@ const COMMANDS: [&str; 22] = [
     "answers",
     "pairs",
     "shares",
+    "ingest",
+    "gate",
+    "score",
 ];
 
 fn top_spec() -> ParserSpec {
     let mut commands = action(
-        "{tally,stadium,cost,agreement,compare,census,ledger,dissent,swing,minority,bench,pool,aggregate,canvass,roll,muster,margin,accord,standing,answers,pairs,shares}",
+        "{tally,stadium,cost,agreement,compare,census,ledger,dissent,swing,minority,bench,pool,aggregate,canvass,roll,muster,margin,accord,standing,answers,pairs,shares,ingest,gate,score}",
         None,
     );
     commands.subactions = vec![
@@ -426,16 +435,28 @@ fn top_spec() -> ParserSpec {
             "shares",
             Some("print the shares reading over recorded poll sets"),
         ),
+        action(
+            "ingest",
+            Some("normalize recorded model envelopes into a poll JSON file"),
+        ),
+        action(
+            "gate",
+            Some("evaluate a poll against exact-rational consensus thresholds"),
+        ),
+        action(
+            "score",
+            Some("score models and juries against an explicit answer key"),
+        ),
     ];
     let mut spec = ParserSpec {
         prog: "grandjury",
         description: Some("Poll tiny models and render the stadium vote."),
         opt_usage: "[-h]",
         pos_usage:
-            "{tally,stadium,cost,agreement,compare,census,ledger,dissent,swing,minority,bench,pool,aggregate,canvass,roll,muster,margin,accord,standing,answers,pairs,shares} ...",
+            "{tally,stadium,cost,agreement,compare,census,ledger,dissent,swing,minority,bench,pool,aggregate,canvass,roll,muster,margin,accord,standing,answers,pairs,shares,ingest,gate,score} ...",
         opt_parts: vec!["[-h]"],
         pos_parts: vec![
-            "{tally,stadium,cost,agreement,compare,census,ledger,dissent,swing,minority,bench,pool,aggregate,canvass,roll,muster,margin,accord,standing,answers,pairs,shares}",
+            "{tally,stadium,cost,agreement,compare,census,ledger,dissent,swing,minority,bench,pool,aggregate,canvass,roll,muster,margin,accord,standing,answers,pairs,shares,ingest,gate,score}",
             "...",
         ],
         positionals: vec![commands],
@@ -584,6 +605,58 @@ fn sub_spec(command: &str) -> ParserSpec {
             vec![action("label", None), action("directory", None)],
             "label directory [label directory ...]",
             vec!["label", "directory", "[label", "directory", "...]"],
+        ),
+        "ingest" => (
+            "grandjury ingest",
+            vec![
+                action("question_spec", None),
+                action("envelopes_dir", None),
+            ],
+            "question_spec envelopes_dir [--route ROUTE] [--out FILE]",
+            vec![
+                "question_spec",
+                "envelopes_dir",
+                "[--route",
+                "ROUTE]",
+                "[--out",
+                "FILE]",
+            ],
+        ),
+        "gate" => (
+            "grandjury gate",
+            vec![action("poll_file", None)],
+            "poll_file [--min-valid N] [--min-margin N] [--min-share R] [--max-abstained N] [--max-spoiled N] [--require-plurality] [--require-accord] [--json]",
+            vec![
+                "poll_file",
+                "[--min-valid",
+                "N]",
+                "[--min-margin",
+                "N]",
+                "[--min-share",
+                "R]",
+                "[--max-abstained",
+                "N]",
+                "[--max-spoiled",
+                "N]",
+                "[--require-plurality]",
+                "[--require-accord]",
+                "[--json]",
+            ],
+        ),
+        "score" => (
+            "grandjury score",
+            vec![
+                action("poll_or_dir", None),
+                action("answer_key", None),
+            ],
+            "poll_or_dir answer_key [--prices FILE] [--json]",
+            vec![
+                "poll_or_dir",
+                "answer_key",
+                "[--prices",
+                "FILE]",
+                "[--json]",
+            ],
         ),
         _ => unreachable!("a known command"),
     };
@@ -1104,7 +1177,7 @@ fn invalid_choice(spec: &ParserSpec, columns: usize, value: &PText) -> Outcome {
         spec,
         columns,
         &format!(
-            "argument command: invalid choice: {} (choose from 'tally', 'stadium', 'cost', 'agreement', 'compare', 'census', 'ledger', 'dissent', 'swing', 'minority', 'bench', 'pool', 'aggregate', 'canvass', 'roll', 'muster', 'margin', 'accord', 'standing', 'answers', 'pairs', 'shares')",
+            "argument command: invalid choice: {} (choose from 'tally', 'stadium', 'cost', 'agreement', 'compare', 'census', 'ledger', 'dissent', 'swing', 'minority', 'bench', 'pool', 'aggregate', 'canvass', 'roll', 'muster', 'margin', 'accord', 'standing', 'answers', 'pairs', 'shares', 'ingest', 'gate', 'score')",
             py_repr(value)
         ),
     )
@@ -1263,7 +1336,37 @@ fn run_subcommand(
     top_extras: Vec<PText>,
     columns: usize,
 ) -> Outcome {
-    let (values, extras) = match parse_subcommand(command, args, top_extras, columns) {
+    if command == "ingest" {
+        return command_ingest(args, top_extras, columns);
+    }
+    if command == "gate" {
+        return command_gate(args, top_extras, columns);
+    }
+    if command == "score" {
+        return command_score(args, top_extras, columns);
+    }
+    let mut json_mode = false;
+    let filtered_args: Vec<PText>;
+    let parse_args: &[PText] = if command == "tally" || command == "cost" || command == "agreement"
+    {
+        let mut kept = Vec::with_capacity(args.len());
+        let mut positional_only = false;
+        for token in args {
+            if !positional_only && text_is(token, "--") {
+                positional_only = true;
+                kept.push(token.clone());
+            } else if !positional_only && text_is(token, "--json") {
+                json_mode = true;
+            } else {
+                kept.push(token.clone());
+            }
+        }
+        filtered_args = kept;
+        &filtered_args
+    } else {
+        args
+    };
+    let (values, extras) = match parse_subcommand(command, parse_args, top_extras, columns) {
         SubParse::Done(outcome) => return outcome,
         SubParse::Parsed { values, extras } => (values, extras),
     };
@@ -1336,10 +1439,10 @@ fn run_subcommand(
         );
     }
     match command {
-        "tally" => command_tally(&values[0]),
+        "tally" => command_tally(&values[0], json_mode),
         "stadium" => command_stadium(&values[0]),
-        "cost" => command_cost(&values[0], &values[1]),
-        "agreement" => command_agreement(&values),
+        "cost" => command_cost(&values[0], &values[1], json_mode),
+        "agreement" => command_agreement(&values, json_mode),
         "compare" => command_compare(&values[0], &values[1]),
         "census" => command_census(&values),
         "ledger" => command_ledger(&values),
@@ -1383,12 +1486,25 @@ fn load_poll_path_or_lines(path: &std::path::Path, lines: &mut Vec<String>) -> O
     poll
 }
 
-fn command_tally(file: &PText) -> Outcome {
+fn command_tally(file: &PText, json_mode: bool) -> Outcome {
     let mut lines: Vec<String> = Vec::new();
     let poll = match load_poll_or_lines(file, &mut lines) {
         Some(poll) => poll,
         None => return Outcome::plain(lines, 1),
     };
+    if json_mode {
+        return match tally_json(&poll) {
+            Ok(rendered) => Outcome::plain(
+                rendered.lines().map(|line| line.to_string()).collect(),
+                0,
+            ),
+            Err(defect) => {
+                lines.push("invalid tally".to_string());
+                lines.push(format!("defect {}", defect));
+                Outcome::plain(lines, 1)
+            }
+        };
+    }
     match render_tally_lines(&poll) {
         Ok(reading) => {
             lines.extend(reading);
@@ -1421,7 +1537,7 @@ fn command_stadium(file: &PText) -> Outcome {
     }
 }
 
-fn command_cost(poll_file: &PText, prices_file: &PText) -> Outcome {
+fn command_cost(poll_file: &PText, prices_file: &PText, json_mode: bool) -> Outcome {
     let mut lines: Vec<String> = Vec::new();
     let poll = load_poll_or_lines(poll_file, &mut lines);
     let (prices, price_defects) = load_prices_file(&path_from_arg(prices_file));
@@ -1435,6 +1551,20 @@ fn command_cost(poll_file: &PText, prices_file: &PText) -> Outcome {
         (Some(poll), Some(prices)) => (poll, prices),
         _ => return Outcome::plain(lines, 1),
     };
+    if json_mode {
+        return match cost_json(&poll, &prices) {
+            Ok(Some(rendered)) => Outcome::plain(
+                rendered.lines().map(|line| line.to_string()).collect(),
+                0,
+            ),
+            Ok(None) => Outcome::plain(Vec::new(), 1),
+            Err(defect) => {
+                lines.push("invalid cost".to_string());
+                lines.push(format!("defect {}", defect));
+                Outcome::plain(lines, 1)
+            }
+        };
+    }
     match cost_lines(&poll, &prices) {
         Ok(Some(report)) => lines.extend(report),
         // The working precision past the Python context bound
@@ -1451,7 +1581,7 @@ fn command_cost(poll_file: &PText, prices_file: &PText) -> Outcome {
     Outcome::plain(lines, 0)
 }
 
-fn command_agreement(files: &[PText]) -> Outcome {
+fn command_agreement(files: &[PText], json_mode: bool) -> Outcome {
     let mut lines: Vec<String> = Vec::new();
     let mut polls: Vec<Poll> = Vec::new();
     for file in files {
@@ -1459,6 +1589,19 @@ fn command_agreement(files: &[PText]) -> Outcome {
             Some(poll) => polls.push(poll),
             None => return Outcome::plain(lines, 1),
         }
+    }
+    if json_mode {
+        return match agreement_json(&polls) {
+            Ok(rendered) => Outcome::plain(
+                rendered.lines().map(|line| line.to_string()).collect(),
+                0,
+            ),
+            Err(defect) => {
+                lines.push("invalid agreement".to_string());
+                lines.push(format!("defect {}", defect));
+                Outcome::plain(lines, 1)
+            }
+        };
     }
     match agreement_lines(&polls) {
         Ok(reading) => {
@@ -2137,6 +2280,475 @@ fn command_shares(values: &[PText]) -> Outcome {
             lines.push(format!("defect {}", defect));
             Outcome::plain(lines, 1)
         }
+    }
+}
+
+fn check_help_or_top_extras(
+    spec: &ParserSpec,
+    args: &[PText],
+    top_extras: Vec<PText>,
+    columns: usize,
+) -> Option<Outcome> {
+    for token in args {
+        if text_is(token, "--") {
+            break;
+        }
+        if let Some(value) = short_help_value(token) {
+            return Some(usage_error(
+                spec,
+                columns,
+                &format!(
+                    "argument -h/--help: ignored explicit argument {}",
+                    py_repr(&value)
+                ),
+            ));
+        }
+        if is_help_token(token) {
+            return Some(Outcome::plain(
+                format_help(spec, columns)
+                    .lines()
+                    .map(|line| line.to_string())
+                    .collect(),
+                0,
+            ));
+        }
+    }
+    if !top_extras.is_empty() {
+        let top = top_spec();
+        let joined = top_extras
+            .iter()
+            .map(echo_text)
+            .collect::<Vec<String>>()
+            .join(" ");
+        return Some(usage_error(
+            &top,
+            columns,
+            &format!("unrecognized arguments: {}", joined),
+        ));
+    }
+    None
+}
+
+fn parse_usize_flag(
+    spec: &ParserSpec,
+    columns: usize,
+    flag: &str,
+    value: &PText,
+) -> Result<usize, Outcome> {
+    let text = value.display();
+    text.parse::<usize>().map_err(|_| {
+        usage_error(
+            spec,
+            columns,
+            &format!("argument {}: invalid integer value: {}", flag, py_repr(value)),
+        )
+    })
+}
+
+fn next_flag_value<'a>(
+    spec: &ParserSpec,
+    columns: usize,
+    flag: &str,
+    args: &'a [PText],
+    index: &mut usize,
+) -> Result<&'a PText, Outcome> {
+    *index += 1;
+    args.get(*index).ok_or_else(|| {
+        usage_error(
+            spec,
+            columns,
+            &format!("argument {}: expected one argument", flag),
+        )
+    })
+}
+
+fn command_ingest(args: &[PText], top_extras: Vec<PText>, columns: usize) -> Outcome {
+    let spec = sub_spec("ingest");
+    if let Some(outcome) = check_help_or_top_extras(&spec, args, top_extras, columns) {
+        return outcome;
+    }
+    let mut route = Route::Auto;
+    let mut out_path: Option<PText> = None;
+    let mut positionals: Vec<PText> = Vec::new();
+    let mut positional_only = false;
+    let mut index = 0;
+    while index < args.len() {
+        let token = &args[index];
+        if !positional_only && text_is(token, "--") {
+            positional_only = true;
+            index += 1;
+            continue;
+        }
+        if !positional_only && text_is(token, "--route") {
+            let value = match next_flag_value(&spec, columns, "--route", args, &mut index) {
+                Ok(v) => v,
+                Err(outcome) => return outcome,
+            };
+            route = match Route::parse(&value.display()) {
+                Some(r) => r,
+                None => {
+                    return usage_error(
+                        &spec,
+                        columns,
+                        &format!(
+                            "argument --route: invalid choice: {} (choose from 'auto', 'jev', 'chat', 'anthropic', 'gemini', 'direct')",
+                            py_repr(value)
+                        ),
+                    );
+                }
+            };
+            index += 1;
+            continue;
+        }
+        if !positional_only && text_is(token, "--out") {
+            let value = match next_flag_value(&spec, columns, "--out", args, &mut index) {
+                Ok(v) => v,
+                Err(outcome) => return outcome,
+            };
+            out_path = Some(value.clone());
+            index += 1;
+            continue;
+        }
+        if !positional_only && is_option_like(token) {
+            return usage_error(
+                &spec,
+                columns,
+                &format!("unrecognized arguments: {}", echo_text(token)),
+            );
+        }
+        positionals.push(token.clone());
+        index += 1;
+    }
+    if positionals.len() < 2 {
+        let missing = if positionals.is_empty() {
+            "question_spec, envelopes_dir"
+        } else {
+            "envelopes_dir"
+        };
+        return usage_error(
+            &spec,
+            columns,
+            &format!("the following arguments are required: {}", missing),
+        );
+    }
+    if positionals.len() > 2 {
+        let extras = positionals[2..]
+            .iter()
+            .map(echo_text)
+            .collect::<Vec<String>>()
+            .join(" ");
+        return usage_error(&spec, columns, &format!("unrecognized arguments: {}", extras));
+    }
+
+    let (qspec, defects) = load_question_spec_file(&path_from_arg(&positionals[0]));
+    if !defects.is_empty() {
+        let mut lines = vec!["invalid question spec".to_string()];
+        for defect in defects {
+            lines.push(format!("defect {}", defect));
+        }
+        return Outcome::plain(lines, 1);
+    }
+    let qspec = qspec.expect("clean question spec");
+    let report = match ingest_envelopes_dir(&qspec, &path_from_arg(&positionals[1]), route) {
+        Ok(report) => report,
+        Err(defects) => {
+            let mut lines = vec!["invalid ingest".to_string()];
+            for defect in defects {
+                lines.push(format!("defect {}", defect));
+            }
+            return Outcome::plain(lines, 1);
+        }
+    };
+    let rendered = render_poll_json(&report.poll);
+    if let Some(path) = out_path {
+        if std::fs::write(path_from_arg(&path), rendered.as_bytes()).is_err() {
+            return Outcome::plain(
+                vec![
+                    "invalid ingest".to_string(),
+                    "defect output file cannot be written".to_string(),
+                ],
+                1,
+            );
+        }
+        let mut lines = vec![
+            format!("route, {}", route.as_str()),
+            format!("attempted, {}", report.attempted),
+            format!("recorded, {}", report.recorded),
+            format!("abstained, {}", report.abstained),
+            format!("failed, {}", report.failed),
+            format!("wrote, {}", path.display()),
+        ];
+        for file in &report.failed_files {
+            lines.push(format!("failed file, {}", file));
+        }
+        return Outcome::plain(lines, 0);
+    }
+    Outcome::plain(rendered.lines().map(|line| line.to_string()).collect(), 0)
+}
+
+fn command_gate(args: &[PText], top_extras: Vec<PText>, columns: usize) -> Outcome {
+    let spec = sub_spec("gate");
+    if let Some(outcome) = check_help_or_top_extras(&spec, args, top_extras, columns) {
+        return outcome;
+    }
+    let mut policy = GatePolicy::default();
+    let mut json_mode = false;
+    let mut positionals: Vec<PText> = Vec::new();
+    let mut positional_only = false;
+    let mut index = 0;
+    while index < args.len() {
+        let token = &args[index];
+        if !positional_only && text_is(token, "--") {
+            positional_only = true;
+            index += 1;
+            continue;
+        }
+        if !positional_only && text_is(token, "--json") {
+            json_mode = true;
+            index += 1;
+            continue;
+        }
+        if !positional_only && text_is(token, "--require-plurality") {
+            policy.require_plurality = true;
+            index += 1;
+            continue;
+        }
+        if !positional_only && text_is(token, "--require-accord") {
+            policy.require_accord = true;
+            index += 1;
+            continue;
+        }
+        if !positional_only && text_is(token, "--min-valid") {
+            let value = match next_flag_value(&spec, columns, "--min-valid", args, &mut index) {
+                Ok(v) => v,
+                Err(outcome) => return outcome,
+            };
+            policy.min_valid = match parse_usize_flag(&spec, columns, "--min-valid", value) {
+                Ok(n) => Some(n),
+                Err(outcome) => return outcome,
+            };
+            index += 1;
+            continue;
+        }
+        if !positional_only && text_is(token, "--min-margin") {
+            let value = match next_flag_value(&spec, columns, "--min-margin", args, &mut index) {
+                Ok(v) => v,
+                Err(outcome) => return outcome,
+            };
+            policy.min_margin = match parse_usize_flag(&spec, columns, "--min-margin", value) {
+                Ok(n) => Some(n),
+                Err(outcome) => return outcome,
+            };
+            index += 1;
+            continue;
+        }
+        if !positional_only && text_is(token, "--max-abstained") {
+            let value = match next_flag_value(&spec, columns, "--max-abstained", args, &mut index) {
+                Ok(v) => v,
+                Err(outcome) => return outcome,
+            };
+            policy.max_abstained = match parse_usize_flag(&spec, columns, "--max-abstained", value)
+            {
+                Ok(n) => Some(n),
+                Err(outcome) => return outcome,
+            };
+            index += 1;
+            continue;
+        }
+        if !positional_only && text_is(token, "--max-spoiled") {
+            let value = match next_flag_value(&spec, columns, "--max-spoiled", args, &mut index) {
+                Ok(v) => v,
+                Err(outcome) => return outcome,
+            };
+            policy.max_spoiled = match parse_usize_flag(&spec, columns, "--max-spoiled", value) {
+                Ok(n) => Some(n),
+                Err(outcome) => return outcome,
+            };
+            index += 1;
+            continue;
+        }
+        if !positional_only && text_is(token, "--min-share") {
+            let value = match next_flag_value(&spec, columns, "--min-share", args, &mut index) {
+                Ok(v) => v,
+                Err(outcome) => return outcome,
+            };
+            policy.min_share = match parse_exact_share(&value.display()) {
+                Some(ratio) => Some(ratio),
+                None => {
+                    return usage_error(
+                        &spec,
+                        columns,
+                        &format!(
+                            "argument --min-share: invalid exact share: {} (expected P/Q or decimal in [0, 1])",
+                            py_repr(value)
+                        ),
+                    );
+                }
+            };
+            index += 1;
+            continue;
+        }
+        if !positional_only && is_option_like(token) {
+            return usage_error(
+                &spec,
+                columns,
+                &format!("unrecognized arguments: {}", echo_text(token)),
+            );
+        }
+        positionals.push(token.clone());
+        index += 1;
+    }
+    if positionals.is_empty() {
+        return usage_error(
+            &spec,
+            columns,
+            "the following arguments are required: poll_file",
+        );
+    }
+    if positionals.len() > 1 {
+        let extras = positionals[1..]
+            .iter()
+            .map(echo_text)
+            .collect::<Vec<String>>()
+            .join(" ");
+        return usage_error(&spec, columns, &format!("unrecognized arguments: {}", extras));
+    }
+
+    let mut lines = Vec::new();
+    let poll = match load_poll_or_lines(&positionals[0], &mut lines) {
+        Some(poll) => poll,
+        None => return Outcome::plain(lines, 1),
+    };
+    let report = match evaluate_gate(&poll, &policy) {
+        Ok(report) => report,
+        Err(defect) => {
+            return Outcome::plain(
+                vec!["invalid gate".to_string(), format!("defect {}", defect)],
+                1,
+            );
+        }
+    };
+    let code = if report.passed { 0 } else { 3 };
+    if json_mode {
+        let rendered = render_gate_json(&report);
+        Outcome::plain(rendered.lines().map(|line| line.to_string()).collect(), code)
+    } else {
+        Outcome::plain(render_gate_lines(&report), code)
+    }
+}
+
+fn command_score(args: &[PText], top_extras: Vec<PText>, columns: usize) -> Outcome {
+    let spec = sub_spec("score");
+    if let Some(outcome) = check_help_or_top_extras(&spec, args, top_extras, columns) {
+        return outcome;
+    }
+    let mut prices_path: Option<PText> = None;
+    let mut json_mode = false;
+    let mut positionals: Vec<PText> = Vec::new();
+    let mut positional_only = false;
+    let mut index = 0;
+    while index < args.len() {
+        let token = &args[index];
+        if !positional_only && text_is(token, "--") {
+            positional_only = true;
+            index += 1;
+            continue;
+        }
+        if !positional_only && text_is(token, "--json") {
+            json_mode = true;
+            index += 1;
+            continue;
+        }
+        if !positional_only && text_is(token, "--prices") {
+            let value = match next_flag_value(&spec, columns, "--prices", args, &mut index) {
+                Ok(v) => v,
+                Err(outcome) => return outcome,
+            };
+            prices_path = Some(value.clone());
+            index += 1;
+            continue;
+        }
+        if !positional_only && is_option_like(token) {
+            return usage_error(
+                &spec,
+                columns,
+                &format!("unrecognized arguments: {}", echo_text(token)),
+            );
+        }
+        positionals.push(token.clone());
+        index += 1;
+    }
+    if positionals.len() < 2 {
+        let missing = if positionals.is_empty() {
+            "poll_or_dir, answer_key"
+        } else {
+            "answer_key"
+        };
+        return usage_error(
+            &spec,
+            columns,
+            &format!("the following arguments are required: {}", missing),
+        );
+    }
+    if positionals.len() > 2 {
+        let extras = positionals[2..]
+            .iter()
+            .map(echo_text)
+            .collect::<Vec<String>>()
+            .join(" ");
+        return usage_error(&spec, columns, &format!("unrecognized arguments: {}", extras));
+    }
+
+    let mut lines = Vec::new();
+    let target_path = path_from_arg(&positionals[0]);
+    let polls = if target_path.is_dir() {
+        match load_poll_set(&positionals[0], &mut lines) {
+            Some(polls) => polls,
+            None => return Outcome::plain(lines, 1),
+        }
+    } else {
+        match load_poll_path_or_lines(&target_path, &mut lines) {
+            Some(poll) => vec![poll],
+            None => return Outcome::plain(lines, 1),
+        }
+    };
+    let (key, key_defects) = load_answer_key_file(&path_from_arg(&positionals[1]));
+    if !key_defects.is_empty() {
+        lines.push("invalid answer key".to_string());
+        for defect in key_defects {
+            lines.push(format!("defect {}", defect));
+        }
+        return Outcome::plain(lines, 1);
+    }
+    let prices = match prices_path {
+        Some(path) => {
+            let (table, price_defects) = load_prices_file(&path_from_arg(&path));
+            if !price_defects.is_empty() {
+                lines.push("invalid price table".to_string());
+                for defect in price_defects {
+                    lines.push(format!("defect {}", defect));
+                }
+                return Outcome::plain(lines, 1);
+            }
+            table
+        }
+        None => None,
+    };
+    let key = key.expect("clean answer key");
+    let report = match score_polls(&polls, &key, prices.as_ref()) {
+        Ok(report) => report,
+        Err(defect) => {
+            return Outcome::plain(
+                vec!["invalid score".to_string(), format!("defect {}", defect)],
+                1,
+            );
+        }
+    };
+    if json_mode {
+        let rendered = render_score_json(&report);
+        Outcome::plain(rendered.lines().map(|line| line.to_string()).collect(), 0)
+    } else {
+        Outcome::plain(render_score_lines(&report), 0)
     }
 }
 

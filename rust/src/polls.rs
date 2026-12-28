@@ -32,6 +32,28 @@ pub struct Response {
 }
 
 impl Response {
+    /// Construct a valid or spoiled juror response from string slices.
+    pub fn new(juror: &str, model: &str, answer: &str, reason: &str) -> Response {
+        Response {
+            juror: PText::from_text(juror),
+            model: PText::from_text(model),
+            answer: PText::from_text(answer),
+            reason: PText::from_text(reason),
+            abstained: false,
+        }
+    }
+
+    /// Construct an abstained juror response from string slices.
+    pub fn abstained(juror: &str, model: &str, answer: &str, reason: &str) -> Response {
+        Response {
+            juror: PText::from_text(juror),
+            model: PText::from_text(model),
+            answer: PText::from_text(answer),
+            reason: PText::from_text(reason),
+            abstained: true,
+        }
+    }
+
     /// The response as a JSON value, in the field order the
     /// Python record holds, the abstained field standing only
     /// on an abstained response.
@@ -70,6 +92,15 @@ pub struct Poll {
 }
 
 impl Poll {
+    /// Construct a poll from string slices and juror responses.
+    pub fn new(question: &str, answers: &[&str], responses: Vec<Response>) -> Poll {
+        Poll {
+            question: PText::from_text(question),
+            answers: answers.iter().map(|a| PText::from_text(a)).collect(),
+            responses,
+        }
+    }
+
     /// The poll as a JSON value, in the field order the Python
     /// record holds.
     pub fn to_json(&self) -> JsonValue {
@@ -346,7 +377,7 @@ fn read_text_file_checked(path: &Path) -> Result<String, TextReadFailure> {
 /// are not valid UTF-8. The two defect texts of GJ-49
 /// stand in this one place, and the two file loaders
 /// state the defect this helper returns and no other.
-fn read_text_or_defect(path: &Path) -> Result<String, String> {
+pub(crate) fn read_text_or_defect(path: &Path) -> Result<String, String> {
     match read_text_file_checked(path) {
         Ok(text) => Ok(text),
         Err(TextReadFailure::CannotBeRead) => Err("file cannot be read".to_string()),
@@ -855,6 +886,155 @@ pub fn cost_lines(poll: &Poll, prices: &PriceTable) -> Result<Option<Vec<String>
         ));
     }
     Ok(Some(lines))
+}
+
+/// Format an exact rational share as a structured JSON object.
+pub(crate) fn share_json(share: &Ratio<BigInt>) -> JsonValue {
+    JsonValue::object(vec![
+        (
+            PText::from_text("exact"),
+            JsonValue::Str(PText::from_text(&fraction_text(share))),
+        ),
+        (
+            PText::from_text("numerator"),
+            JsonValue::Num(crate::pynum::Num::Int(share.numer().clone())),
+        ),
+        (
+            PText::from_text("denominator"),
+            JsonValue::Num(crate::pynum::Num::Int(share.denom().clone())),
+        ),
+        (
+            PText::from_text("percent"),
+            JsonValue::Str(PText::from_text(&format!("{}%", percent(share)))),
+        ),
+    ])
+}
+
+/// Render the tally of a valid poll as deterministic JSON with
+/// exact rational shares.
+pub fn tally_json(poll: &Poll) -> Result<String, String> {
+    check_poll_text(std::slice::from_ref(poll))?;
+    let tally = tally_poll(poll);
+    let rows = tally
+        .rows
+        .iter()
+        .map(|(answer, count, share)| {
+            JsonValue::object(vec![
+                (PText::from_text("answer"), JsonValue::Str(answer.clone())),
+                (
+                    PText::from_text("count"),
+                    JsonValue::Num(crate::pynum::Num::Int(BigInt::from(*count))),
+                ),
+                (PText::from_text("share"), share_json(share)),
+            ])
+        })
+        .collect();
+    let value = JsonValue::object(vec![
+        (PText::from_text("question"), JsonValue::Str(tally.question)),
+        (
+            PText::from_text("responses"),
+            JsonValue::Num(crate::pynum::Num::Int(BigInt::from(tally.responses))),
+        ),
+        (
+            PText::from_text("valid"),
+            JsonValue::Num(crate::pynum::Num::Int(BigInt::from(tally.valid))),
+        ),
+        (
+            PText::from_text("spoiled"),
+            JsonValue::Num(crate::pynum::Num::Int(BigInt::from(tally.spoiled))),
+        ),
+        (
+            PText::from_text("abstained"),
+            JsonValue::Num(crate::pynum::Num::Int(BigInt::from(tally.abstained))),
+        ),
+        (PText::from_text("answers"), JsonValue::Arr(rows)),
+    ]);
+    Ok(crate::json::dumps(&value, Some(2), true, false))
+}
+
+/// Render the cost report of a valid poll as deterministic JSON
+/// with exact base ten decimal spend strings.
+pub fn cost_json(poll: &Poll, prices: &PriceTable) -> Result<Option<String>, String> {
+    check_poll_text(std::slice::from_ref(poll))?;
+    let mut priced_prices: Vec<PyDecimal> = Vec::new();
+    let mut unpriced_counts: Vec<(PText, usize)> = Vec::new();
+    for response in &poll.responses {
+        match prices.get(&response.model) {
+            Some(price) => priced_prices.push(price.clone()),
+            None => {
+                if let Some(slot) = unpriced_counts
+                    .iter()
+                    .position(|(held, _)| *held == response.model)
+                {
+                    unpriced_counts[slot].1 += 1;
+                } else {
+                    unpriced_counts.push((response.model.clone(), 1));
+                }
+            }
+        }
+    }
+    let priced = priced_prices.len();
+    let unpriced: usize = unpriced_counts.iter().map(|(_, count)| count).sum();
+    let precision = if priced_prices.is_empty() {
+        28
+    } else {
+        working_precision(&priced_prices)
+    };
+    if precision > MAX_WORKING_PRECISION {
+        return Ok(None);
+    }
+    let _coefficient_storage = match reserve_coefficient_storage(precision) {
+        Some(storage) => storage,
+        None => return Ok(None),
+    };
+    let prec = usize::try_from(precision).unwrap_or(usize::MAX);
+    let mut total = PyDecimal::zero();
+    for price in &priced_prices {
+        total = total.added_ctx(price, prec, Rounding::HalfEven);
+    }
+    let rendered = match total.quantized_six(prec) {
+        Some(rendered) => rendered,
+        None => return Ok(None),
+    };
+    let unpriced_models = unpriced_counts
+        .iter()
+        .map(|(model, count)| {
+            JsonValue::object(vec![
+                (PText::from_text("model"), JsonValue::Str(model.clone())),
+                (
+                    PText::from_text("responses"),
+                    JsonValue::Num(crate::pynum::Num::Int(BigInt::from(*count))),
+                ),
+            ])
+        })
+        .collect();
+    let value = JsonValue::object(vec![
+        (
+            PText::from_text("question"),
+            JsonValue::Str(poll.question.clone()),
+        ),
+        (
+            PText::from_text("responses"),
+            JsonValue::Num(crate::pynum::Num::Int(BigInt::from(poll.responses.len()))),
+        ),
+        (
+            PText::from_text("priced_responses"),
+            JsonValue::Num(crate::pynum::Num::Int(BigInt::from(priced))),
+        ),
+        (
+            PText::from_text("priced_dollars"),
+            JsonValue::Str(PText::from_text(&rendered.render())),
+        ),
+        (
+            PText::from_text("unpriced_responses"),
+            JsonValue::Num(crate::pynum::Num::Int(BigInt::from(unpriced))),
+        ),
+        (
+            PText::from_text("unpriced_models"),
+            JsonValue::Arr(unpriced_models),
+        ),
+    ]);
+    Ok(Some(crate::json::dumps(&value, Some(2), true, false)))
 }
 
 #[cfg(test)]

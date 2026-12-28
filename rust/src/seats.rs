@@ -169,3 +169,96 @@ pub fn response_from_chat_envelope(juror: &PText, envelope: &JsonValue) -> Optio
     let decision = parse_units(content.units()).ok()?;
     response_from_decision(juror, &model, Some(&decision))
 }
+
+/// Return the envelope model string from `modelVersion` or
+/// `model`, or None when unreadable.
+fn read_model_field(envelope: &JsonValue, primary: &str, fallback: &str) -> Option<PText> {
+    envelope.as_object()?;
+    let raw = envelope.get(primary).or_else(|| envelope.get(fallback))?;
+    let model = match raw {
+        JsonValue::Str(text) => text,
+        _ => return None,
+    };
+    if model.is_empty() || model.holds_unpaired_surrogate() || model.holds_line_break() {
+        return None;
+    }
+    Some(model.clone())
+}
+
+/// Return the recorded response from one Anthropic Messages
+/// envelope, or None.
+///
+/// Reads the top level `model` string and the first object
+/// entry in `content` whose `type` is `"text"`, parsing its
+/// `text` field as a JSON decision object.
+pub fn response_from_anthropic_envelope(juror: &PText, envelope: &JsonValue) -> Option<Response> {
+    let model = read_model(envelope)?;
+    let content = envelope.get("content")?.as_array()?;
+    let mut decision_text: Option<&PText> = None;
+    for block in content {
+        if block.as_object().is_none() {
+            continue;
+        }
+        let is_text = matches!(block.get("type"), Some(JsonValue::Str(t)) if *t == PText::from_text("text"));
+        if is_text {
+            if let Some(JsonValue::Str(text)) = block.get("text") {
+                decision_text = Some(text);
+                break;
+            }
+        }
+    }
+    let text = decision_text?;
+    let decision = parse_units(text.units()).ok()?;
+    response_from_decision(juror, &model, Some(&decision))
+}
+
+/// Return the recorded response from one Gemini
+/// `generateContent` envelope, or None.
+///
+/// Reads `modelVersion` (falling back to `model`) and
+/// `candidates[0].content.parts[0].text`, parsing that text as
+/// a JSON decision object.
+pub fn response_from_gemini_envelope(juror: &PText, envelope: &JsonValue) -> Option<Response> {
+    let model = read_model_field(envelope, "modelVersion", "model")?;
+    let candidates = envelope.get("candidates")?.as_array()?;
+    let first = candidates.first()?;
+    first.as_object()?;
+    let content = first.get("content")?;
+    content.as_object()?;
+    let parts = content.get("parts")?.as_array()?;
+    let first_part = parts.first()?;
+    first_part.as_object()?;
+    let text = match first_part.get("text") {
+        Some(JsonValue::Str(text)) => text,
+        _ => return None,
+    };
+    let decision = parse_units(text.units()).ok()?;
+    response_from_decision(juror, &model, Some(&decision))
+}
+
+/// Return the recorded response from a direct decision object
+/// holding `model`, `choice`, `confidence`, and `probabilities`
+/// at its top level, or None.
+pub fn response_from_direct_envelope(juror: &PText, envelope: &JsonValue) -> Option<Response> {
+    let model = read_model(envelope)?;
+    response_from_decision(juror, &model, Some(envelope))
+}
+
+/// Detect the decision envelope route from top level keys and
+/// return the normalized response, or None.
+pub fn response_from_envelope_auto(juror: &PText, envelope: &JsonValue) -> Option<Response> {
+    envelope.as_object()?;
+    if envelope.get("answers").is_some() {
+        response_from_jev_envelope(juror, envelope)
+    } else if envelope.get("choices").is_some() {
+        response_from_chat_envelope(juror, envelope)
+    } else if envelope.get("content").is_some() {
+        response_from_anthropic_envelope(juror, envelope)
+    } else if envelope.get("candidates").is_some() {
+        response_from_gemini_envelope(juror, envelope)
+    } else if envelope.get("choice").is_some() {
+        response_from_direct_envelope(juror, envelope)
+    } else {
+        None
+    }
+}
